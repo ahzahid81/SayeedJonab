@@ -3,6 +3,8 @@ import Biography from "@/components/home/Biography";
 import LatestKhutbah from "@/components/home/LatestKhutbah";
 import LatestLectures from "@/components/home/LatestLectures";
 import Programs from "@/components/home/Programs";
+import Gallery from "@/components/home/Gallery";
+import ContactCTA from "@/components/home/ContactCTA";
 
 export default function HomePage() {
   return (
@@ -12,6 +14,8 @@ export default function HomePage() {
       <LatestKhutbah />
       <LatestLectures />
       <Programs />
+      <Gallery />
+      <ContactCTA />
     </>
   );
 }
