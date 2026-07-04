@@ -1,21 +1,37 @@
-import Hero from "@/components/home/Hero";
-import Biography from "@/components/home/Biography";
-import LatestKhutbah from "@/components/home/LatestKhutbah";
-import LatestLectures from "@/components/home/LatestLectures";
-import Programs from "@/components/home/Programs";
-import Gallery from "@/components/home/Gallery";
-import ContactCTA from "@/components/home/ContactCTA";
+import HeroSection from "@/components/home/HeroSection";
+import AboutSection from "@/components/home/AboutSection";
+import LatestContentSection from "@/components/home/LatestContentSection";
+import ProgramsSection from "@/components/home/ProgramsSection";
+import ContactSection from "@/components/home/ContactSection";
 
-export default function HomePage() {
+import { getHomepageData } from "@/lib/homepage";
+
+export const metadata = {
+  title: "Home",
+};
+
+export default async function HomePage() {
+  const {
+    profile,
+    contents,
+    programs,
+  } = await getHomepageData();
+
   return (
     <>
-      <Hero />
-      <Biography />
-      <LatestKhutbah />
-      <LatestLectures />
-      <Programs />
-      <Gallery />
-      <ContactCTA />
+      <HeroSection profile={profile} />
+
+      <AboutSection profile={profile} />
+
+      <LatestContentSection
+        contents={contents}
+      />
+
+      <ProgramsSection
+        programs={programs}
+      />
+
+      <ContactSection profile={profile} />
     </>
   );
 }

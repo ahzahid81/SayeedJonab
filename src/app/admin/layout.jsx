@@ -10,8 +10,8 @@ const menus = [
     href: "/admin",
   },
   {
-    name: "Biography",
-    href: "/admin/biography",
+    name: "Profile",
+    href: "/admin/profile",
   },
   {
     name: "Khutbah",

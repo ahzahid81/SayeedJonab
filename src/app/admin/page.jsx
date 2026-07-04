@@ -1,7 +1,7 @@
 export default function AdminDashboard() {
   const cards = [
     {
-      title: "Biography",
+      title: "Profile",
       value: 1,
       color: "bg-blue-600",
     },

@@ -1,22 +1,27 @@
 import { NextResponse } from "next/server";
 
 import connectDB from "@/lib/mongodb";
-import Biography from "@/models/Biography";
+import Content from "@/models/Content";
 
 // ==============================
-// GET Biography
+// GET ALL CONTENT
 // ==============================
+
 export async function GET() {
   try {
     await connectDB();
 
-    const biography = await Biography.findOne().lean();
+    const contents = await Content.find()
+      .sort({ createdAt: -1 })
+      .lean();
 
     return NextResponse.json({
       success: true,
-      data: biography,
+      data: contents,
     });
+
   } catch (error) {
+
     return NextResponse.json(
       {
         success: false,
@@ -26,44 +31,31 @@ export async function GET() {
         status: 500,
       }
     );
+
   }
 }
 
 // ==============================
-// CREATE / UPDATE Biography
+// CREATE CONTENT
 // ==============================
+
 export async function POST(request) {
   try {
+
     await connectDB();
 
     const body = await request.json();
 
-    const biography = await Biography.findOne();
-
-    if (biography) {
-      await Biography.findByIdAndUpdate(
-        biography._id,
-        body,
-        {
-          new: true,
-          runValidators: true,
-        }
-      );
-
-      return NextResponse.json({
-        success: true,
-        message: "Biography Updated Successfully",
-      });
-    }
-
-    await Biography.create(body);
+    const content = await Content.create(body);
 
     return NextResponse.json({
       success: true,
-      message: "Biography Created Successfully",
+      message: "Content created successfully.",
+      data: content,
     });
 
   } catch (error) {
+
     return NextResponse.json(
       {
         success: false,
@@ -73,5 +65,6 @@ export async function POST(request) {
         status: 500,
       }
     );
+
   }
 }

@@ -1,4 +1,4 @@
-const API_URL = "/api/biography";
+const API_URL = "/api/profile";
 
 export async function getProfile() {
   try {
