@@ -1,6 +1,13 @@
 import Link from "next/link";
 
 export default async function AboutSection({profile}) {
+  const language =
+    profile?.settings?.defaultLanguage || "bangla";
+  const profileText =
+    profile?.[language] ||
+    profile?.bangla ||
+    profile?.english ||
+    {};
 
   return (
     <section className="bg-white py-20">
@@ -14,11 +21,11 @@ export default async function AboutSection({profile}) {
 
             <img
               src={
-                profile?.photo ||
-                "/images/scholar.png"
+                profile?.profileImage ||
+                "/images/scholar.jpg"
               }
               alt={
-                profile?.bangla?.name ||
+                profileText.name ||
                 "Scholar"
               }
               className="w-full rounded-3xl shadow-2xl"
@@ -37,13 +44,15 @@ export default async function AboutSection({profile}) {
             <h2 className="mt-4 text-4xl font-bold text-gray-900">
 
               {profile?.bangla?.name ||
+                profileText.name ||
                 "Scholar Name"}
 
             </h2>
 
             <p className="mt-8 leading-8 text-gray-600">
 
-              {profile?.bangla?.shortBiography ||
+              {profileText.shortBio ||
+                profileText.description ||
                 "Biography will appear here after saving profile information from the admin panel."}
 
             </p>
@@ -73,8 +82,7 @@ export default async function AboutSection({profile}) {
 
                 <p className="mt-2 text-gray-500">
 
-                  {profile?.teachers?.length ||
-                    0} Records
+                  {profile?.teachers?.length || 0} Records
 
                 </p>
 

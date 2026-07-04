@@ -1,26 +1,81 @@
+import connectDB from "@/lib/mongodb";
+import Content from "@/models/Content";
+import Profile from "@/models/Profile";
+import Program from "@/models/Program";
+import WebsiteSettings from "@/models/WebsiteSettings";
+
 export async function getHomepageData() {
-  const [profileRes, contentRes, programRes] =
-    await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/profile`, {
-        cache: "no-store",
-      }),
+  try {
+    await connectDB();
 
-      fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/content`, {
-        cache: "no-store",
-      }),
+    const now = new Date();
 
-      fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/programs`, {
-        cache: "no-store",
-      }),
-    ]);
+    const [profile, contents, programs, settings] =
+      await Promise.all([
+        Profile.findOne({
+          isPublished: true,
+          "settings.showOnHomepage": { $ne: false },
+        }).lean(),
 
-  const profileJson = await profileRes.json();
-  const contentJson = await contentRes.json();
-  const programJson = await programRes.json();
+        Content.find({
+          status: "published",
+        })
+          .sort({
+            featured: -1,
+            publishDate: -1,
+            createdAt: -1,
+          })
+          .limit(6)
+          .lean(),
 
-  return {
-    profile: profileJson?.data || null,
-    contents: contentJson?.data || [],
-    programs: programJson?.data || [],
-  };
+        Program.find({
+          status: "published",
+          programDate: {
+            $gte: now,
+          },
+        })
+          .sort({
+            featured: -1,
+            programDate: 1,
+          })
+          .limit(6)
+          .lean(),
+
+        WebsiteSettings.findOne().lean(),
+      ]);
+
+    return {
+      profile: profile ? JSON.parse(JSON.stringify(profile)) : null,
+      contents: JSON.parse(JSON.stringify(contents)),
+      programs: JSON.parse(JSON.stringify(programs)),
+      settings: settings
+        ? JSON.parse(JSON.stringify(settings))
+        : null,
+    };
+  } catch (error) {
+    console.error("Homepage Data Error:", error);
+
+    return {
+      profile: null,
+      contents: [],
+      programs: [],
+      settings: null,
+    };
+  }
+}
+
+export async function getSiteSettings() {
+  try {
+    await connectDB();
+
+    const settings = await WebsiteSettings.findOne().lean();
+
+    return settings
+      ? JSON.parse(JSON.stringify(settings))
+      : null;
+  } catch (error) {
+    console.error("Site Settings Error:", error);
+
+    return null;
+  }
 }

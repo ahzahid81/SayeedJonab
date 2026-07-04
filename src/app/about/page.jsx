@@ -1,99 +1,145 @@
-import Image from "next/image";
+import connectDB from "@/lib/mongodb";
+import Profile from "@/models/Profile";
 
 export const metadata = {
-  title: "Biography | Sayeed Bin Nuruzzaman Al Madani",
+  title: "Biography",
 };
 
-export default function AboutPage() {
+async function getProfile() {
+  try {
+    await connectDB();
+
+    const profile = await Profile.findOne({
+      isPublished: true,
+    }).lean();
+
+    return profile
+      ? JSON.parse(JSON.stringify(profile))
+      : null;
+  } catch (error) {
+    console.error("About Profile Error:", error);
+
+    return null;
+  }
+}
+
+export default async function AboutPage() {
+  const profile = await getProfile();
+  const language =
+    profile?.settings?.defaultLanguage || "bangla";
+  const profileText =
+    profile?.[language] ||
+    profile?.bangla ||
+    profile?.english ||
+    {};
+
   return (
-    <main className="bg-gray-50">
-
-      {/* Hero */}
-      <section className="bg-green-800 py-20 text-white">
+    <main className="bg-slate-50">
+      <section className="bg-emerald-950 py-20 text-white">
         <div className="mx-auto max-w-7xl px-6 text-center">
-          <h1 className="text-5xl font-bold">
+          <p className="text-sm font-bold uppercase tracking-[0.25em] text-yellow-300">
             Biography
+          </p>
+          <h1 className="mt-4 text-5xl font-black">
+            {profileText.name || "Scholar Biography"}
           </h1>
-
-          <p className="mt-5 text-lg text-green-100">
-            Learn about the educational journey, dawah activities and
-            contributions of Sayeed Bin Nuruzzaman Al Madani.
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-emerald-50/80">
+            {profileText.shortBio ||
+              "Educational journey, dawah activities and contributions will appear from the admin panel."}
           </p>
         </div>
       </section>
 
-      {/* Biography */}
       <section className="py-20">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2">
-
+        <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <Image
-              src="/images/scholar.jpg"
-              alt="Scholar"
-              width={600}
-              height={700}
-              className="rounded-2xl object-cover shadow-xl"
+            <img
+              src={
+                profile?.profileImage ||
+                "/images/scholar.jpg"
+              }
+              alt={profileText.name || "Scholar"}
+              className="aspect-[4/5] w-full rounded-3xl object-cover shadow-xl"
             />
           </div>
 
           <div>
-
-            <h2 className="text-4xl font-bold">
-              Sayeed Bin Nuruzzaman Al Madani
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-700">
+              About The Scholar
+            </p>
+            <h2 className="mt-3 text-4xl font-black text-slate-950">
+              {profileText.name || "Scholar Name"}
             </h2>
 
-            <p className="mt-6 leading-8 text-gray-700">
-              Sayeed Bin Nuruzzaman Al Madani is an Islamic scholar,
-              Imam, Khateeb and Da'ee who is actively engaged in
-              Islamic education, Friday Khutbah, public lectures,
-              conferences and community services.
-            </p>
-
-            <p className="mt-6 leading-8 text-gray-700">
-              Through this official website, visitors can explore
-              khutbahs, lectures, articles, photo gallery,
-              upcoming programs and dawah activities.
-            </p>
-
-            <div className="mt-10 space-y-4">
-
-              <div className="rounded-xl bg-white p-5 shadow">
-                <h3 className="font-bold text-green-700">
-                  Education
-                </h3>
-
-                <p className="mt-2 text-gray-600">
-                  Islamic Studies and Higher Education.
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-white p-5 shadow">
-                <h3 className="font-bold text-green-700">
-                  Current Responsibilities
-                </h3>
-
-                <p className="mt-2 text-gray-600">
-                  Imam, Khateeb and Islamic Da'ee.
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-white p-5 shadow">
-                <h3 className="font-bold text-green-700">
-                  Special Interests
-                </h3>
-
-                <p className="mt-2 text-gray-600">
-                  Aqeedah, Tafsir, Hadith, Fiqh and Islamic Dawah.
-                </p>
-              </div>
-
+            <div className="mt-6 space-y-5 leading-8 text-slate-700">
+              <p>
+                {profileText.description ||
+                  profileText.shortBio ||
+                  "Full biography will appear here after saving profile information from the admin panel."}
+              </p>
             </div>
 
-          </div>
+            <div className="mt-10 grid gap-5 md:grid-cols-2">
+              {profile?.education?.length > 0 && (
+                <InfoList
+                  title="Education"
+                  items={profile.education.map(
+                    (item) =>
+                      `${item.degree || ""} ${
+                        item.institute
+                          ? `- ${item.institute}`
+                          : ""
+                      }`
+                  )}
+                />
+              )}
 
+              {profile?.teachers?.length > 0 && (
+                <InfoList
+                  title="Teachers"
+                  items={profile.teachers.map(
+                    (item) =>
+                      `${item.name || ""} ${
+                        item.institute
+                          ? `- ${item.institute}`
+                          : ""
+                      }`
+                  )}
+                />
+              )}
+
+              {profile?.responsibilities?.length > 0 && (
+                <InfoList
+                  title="Responsibilities"
+                  items={profile.responsibilities.map(
+                    (item) =>
+                      `${item.designation || ""} ${
+                        item.organization
+                          ? `- ${item.organization}`
+                          : ""
+                      }`
+                  )}
+                />
+              )}
+            </div>
+          </div>
         </div>
       </section>
-
     </main>
+  );
+}
+
+function InfoList({ title, items }) {
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h3 className="font-black text-emerald-800">
+        {title}
+      </h3>
+      <div className="mt-4 space-y-3 text-sm text-slate-600">
+        {items.map((item, index) => (
+          <p key={`${title}-${index}`}>{item}</p>
+        ))}
+      </div>
+    </div>
   );
 }

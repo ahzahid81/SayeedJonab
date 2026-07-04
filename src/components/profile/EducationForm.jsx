@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Button from "@/components/common/Button";
 import InputField from "@/components/common/InputField";
 import Alert from "@/components/common/Alert";
+import Loader from "@/components/common/Loader";
+import {
+  getProfile,
+  saveProfile,
+} from "@/services/profileService";
 
 const emptyEducation = {
   degree: "",
@@ -18,12 +23,33 @@ export default function EducationForm() {
     { ...emptyEducation },
   ]);
 
+  const [loading, setLoading] = useState(true);
+
   const [saving, setSaving] = useState(false);
 
   const [message, setMessage] = useState("");
 
   const [messageType, setMessageType] =
     useState("success");
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  async function loadProfile() {
+    setLoading(true);
+
+    const result = await getProfile();
+
+    if (
+      result.success &&
+      result.data?.education?.length
+    ) {
+      setEducations(result.data.education);
+    }
+
+    setLoading(false);
+  }
 
   function handleChange(index, field, value) {
     const updated = [...educations];
@@ -53,17 +79,27 @@ export default function EducationForm() {
 
     setSaving(true);
 
-    // API Integration Next Step
+    const current = await getProfile();
+    const existing = current.data || {};
 
-    setTimeout(() => {
-      setSaving(false);
+    const result = await saveProfile({
+      ...existing,
+      education: educations,
+    });
 
-      setMessageType("success");
+    setMessageType(
+      result.success ? "success" : "error"
+    );
+    setMessage(
+      result.success
+        ? "Education information saved successfully."
+        : result.message
+    );
+    setSaving(false);
+  }
 
-      setMessage(
-        "Education information saved successfully."
-      );
-    }, 500);
+  if (loading) {
+    return <Loader text="Loading Education..." />;
   }
 
   return (

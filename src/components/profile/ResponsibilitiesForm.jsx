@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Alert from "@/components/common/Alert";
 import Button from "@/components/common/Button";
 import InputField from "@/components/common/InputField";
+import Loader from "@/components/common/Loader";
+import {
+  getProfile,
+  saveProfile,
+} from "@/services/profileService";
 
 const emptyResponsibility = {
   organization: "",
@@ -19,12 +24,33 @@ export default function ResponsibilitiesForm() {
     { ...emptyResponsibility },
   ]);
 
+  const [loading, setLoading] = useState(true);
+
   const [saving, setSaving] = useState(false);
 
   const [message, setMessage] = useState("");
 
   const [messageType, setMessageType] =
     useState("success");
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  async function loadProfile() {
+    setLoading(true);
+
+    const result = await getProfile();
+
+    if (
+      result.success &&
+      result.data?.responsibilities?.length
+    ) {
+      setItems(result.data.responsibilities);
+    }
+
+    setLoading(false);
+  }
 
   function handleChange(index, field, value) {
     const updated = [...items];
@@ -54,17 +80,29 @@ export default function ResponsibilitiesForm() {
 
     setSaving(true);
 
-    // API Integration Next Step
+    const current = await getProfile();
+    const existing = current.data || {};
 
-    setTimeout(() => {
-      setSaving(false);
+    const result = await saveProfile({
+      ...existing,
+      responsibilities: items,
+    });
 
-      setMessageType("success");
+    setMessageType(
+      result.success ? "success" : "error"
+    );
+    setMessage(
+      result.success
+        ? "Responsibilities saved successfully."
+        : result.message
+    );
+    setSaving(false);
+  }
 
-      setMessage(
-        "Responsibilities saved successfully."
-      );
-    }, 500);
+  if (loading) {
+    return (
+      <Loader text="Loading Responsibilities..." />
+    );
   }
 
   return (

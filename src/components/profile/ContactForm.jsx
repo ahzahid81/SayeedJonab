@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Alert from "@/components/common/Alert";
 import Button from "@/components/common/Button";
 import InputField from "@/components/common/InputField";
 import TextareaField from "@/components/common/TextareaField";
+import Loader from "@/components/common/Loader";
+import {
+  getProfile,
+  saveProfile,
+} from "@/services/profileService";
 
 const initialData = {
   officeAddress: "",
@@ -20,6 +25,7 @@ const initialData = {
 
 export default function ContactForm() {
   const [formData, setFormData] = useState(initialData);
+  const [loading, setLoading] = useState(true);
 
   const [saving, setSaving] = useState(false);
 
@@ -27,6 +33,34 @@ export default function ContactForm() {
 
   const [messageType, setMessageType] =
     useState("success");
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  async function loadProfile() {
+    setLoading(true);
+
+    const result = await getProfile();
+
+    if (result.success && result.data) {
+      setFormData({
+        officeAddress:
+          result.data.officeAddress ||
+          result.data.address ||
+          "",
+        country: result.data.country || "",
+        city: result.data.city || "",
+        email: result.data.email || "",
+        phone: result.data.phone || "",
+        whatsapp: result.data.whatsapp || "",
+        googleMap: result.data.googleMap || "",
+        officeHours: result.data.officeHours || "",
+      });
+    }
+
+    setLoading(false);
+  }
 
   function handleChange(field, value) {
     setFormData((prev) => ({
@@ -40,17 +74,28 @@ export default function ContactForm() {
 
     setSaving(true);
 
-    // API Integration Next Step
+    const current = await getProfile();
+    const existing = current.data || {};
 
-    setTimeout(() => {
-      setSaving(false);
+    const result = await saveProfile({
+      ...existing,
+      ...formData,
+      address: formData.officeAddress,
+    });
 
-      setMessageType("success");
+    setMessageType(
+      result.success ? "success" : "error"
+    );
+    setMessage(
+      result.success
+        ? "Contact information saved successfully."
+        : result.message
+    );
+    setSaving(false);
+  }
 
-      setMessage(
-        "Contact information saved successfully."
-      );
-    }, 500);
+  if (loading) {
+    return <Loader text="Loading Contact..." />;
   }
 
   return (

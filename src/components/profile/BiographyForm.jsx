@@ -1,24 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Button from "@/components/common/Button";
 import Alert from "@/components/common/Alert";
 import Loader from "@/components/common/Loader";
 import LanguageTabs from "@/components/profile/LanguageTabs";
 import TextareaField from "@/components/common/TextareaField";
+import {
+  getProfile,
+  saveProfile,
+} from "@/services/profileService";
 
 const initialBiography = {
   bangla: {
-    biography: "",
+    description: "",
   },
 
   english: {
-    biography: "",
+    description: "",
   },
 
   arabic: {
-    biography: "",
+    description: "",
   },
 };
 
@@ -29,7 +33,7 @@ export default function BiographyForm() {
   const [activeLanguage, setActiveLanguage] =
     useState("bangla");
 
-  const [loading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [saving, setSaving] = useState(false);
 
@@ -38,12 +42,41 @@ export default function BiographyForm() {
   const [messageType, setMessageType] =
     useState("success");
 
+  async function loadProfile() {
+    setLoading(true);
+
+    const result = await getProfile();
+
+    if (result.success && result.data) {
+      setFormData({
+        bangla: {
+          description:
+            result.data.bangla?.description || "",
+        },
+        english: {
+          description:
+            result.data.english?.description || "",
+        },
+        arabic: {
+          description:
+            result.data.arabic?.description || "",
+        },
+      });
+    }
+
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
   function handleChange(value) {
     setFormData((prev) => ({
       ...prev,
 
       [activeLanguage]: {
-        biography: value,
+        description: value,
       },
     }));
   }
@@ -53,17 +86,34 @@ export default function BiographyForm() {
 
     setSaving(true);
 
-    // API Integration Next Step
+    const current = await getProfile();
+    const existing = current.data || {};
 
-    setTimeout(() => {
-      setSaving(false);
+    const result = await saveProfile({
+      ...existing,
+      bangla: {
+        ...existing.bangla,
+        description: formData.bangla.description,
+      },
+      english: {
+        ...existing.english,
+        description: formData.english.description,
+      },
+      arabic: {
+        ...existing.arabic,
+        description: formData.arabic.description,
+      },
+    });
 
-      setMessageType("success");
-
-      setMessage(
-        "Biography saved successfully."
-      );
-    }, 500);
+    setMessageType(
+      result.success ? "success" : "error"
+    );
+    setMessage(
+      result.success
+        ? "Biography saved successfully."
+        : result.message
+    );
+    setSaving(false);
   }
 
   if (loading) {
@@ -87,10 +137,10 @@ export default function BiographyForm() {
 
       <TextareaField
         label="Biography"
-        name="biography"
+        name="description"
         rows={14}
         value={
-          formData[activeLanguage].biography
+          formData[activeLanguage].description
         }
         onChange={(e) =>
           handleChange(e.target.value)

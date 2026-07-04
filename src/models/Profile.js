@@ -4,7 +4,7 @@ const languageSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
     },
 
@@ -82,6 +82,25 @@ const biographySchema = new mongoose.Schema(
       },
     ],
 
+    teachers: [
+      {
+        name: String,
+        institute: String,
+        country: String,
+        period: String,
+      },
+    ],
+
+    responsibilities: [
+      {
+        organization: String,
+        designation: String,
+        country: String,
+        from: String,
+        to: String,
+      },
+    ],
+
     socialLinks: {
       facebook: {
         type: String,
@@ -107,6 +126,21 @@ const biographySchema = new mongoose.Schema(
         type: String,
         default: "",
       },
+
+      instagram: {
+        type: String,
+        default: "",
+      },
+
+      linkedin: {
+        type: String,
+        default: "",
+      },
+
+      tiktok: {
+        type: String,
+        default: "",
+      },
     },
 
     email: {
@@ -119,9 +153,109 @@ const biographySchema = new mongoose.Schema(
       default: "",
     },
 
+    whatsapp: {
+      type: String,
+      default: "",
+    },
+
     address: {
       type: String,
       default: "",
+    },
+
+    officeAddress: {
+      type: String,
+      default: "",
+    },
+
+    country: {
+      type: String,
+      default: "",
+    },
+
+    city: {
+      type: String,
+      default: "",
+    },
+
+    googleMap: {
+      type: String,
+      default: "",
+    },
+
+    officeHours: {
+      type: String,
+      default: "",
+    },
+
+    seo: {
+      keywords: {
+        type: String,
+        default: "",
+      },
+
+      canonicalUrl: {
+        type: String,
+        default: "",
+      },
+
+      robots: {
+        type: String,
+        default: "index",
+      },
+
+      ogImage: {
+        type: String,
+        default: "",
+      },
+
+      bangla: {
+        seoTitle: String,
+        metaDescription: String,
+      },
+
+      english: {
+        seoTitle: String,
+        metaDescription: String,
+      },
+
+      arabic: {
+        seoTitle: String,
+        metaDescription: String,
+      },
+    },
+
+    settings: {
+      status: {
+        type: String,
+        enum: ["published", "draft"],
+        default: "published",
+      },
+
+      featured: {
+        type: Boolean,
+        default: true,
+      },
+
+      showOnHomepage: {
+        type: Boolean,
+        default: true,
+      },
+
+      showContact: {
+        type: Boolean,
+        default: true,
+      },
+
+      showSocialLinks: {
+        type: Boolean,
+        default: true,
+      },
+
+      defaultLanguage: {
+        type: String,
+        default: "bangla",
+      },
     },
 
     isPublished: {

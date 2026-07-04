@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Alert from "@/components/common/Alert";
 import Button from "@/components/common/Button";
 import InputField from "@/components/common/InputField";
+import Loader from "@/components/common/Loader";
+import {
+  getProfile,
+  saveProfile,
+} from "@/services/profileService";
 
 const emptyTeacher = {
   name: "",
@@ -18,12 +23,33 @@ export default function TeachersForm() {
     { ...emptyTeacher },
   ]);
 
+  const [loading, setLoading] = useState(true);
+
   const [saving, setSaving] = useState(false);
 
   const [message, setMessage] = useState("");
 
   const [messageType, setMessageType] =
     useState("success");
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  async function loadProfile() {
+    setLoading(true);
+
+    const result = await getProfile();
+
+    if (
+      result.success &&
+      result.data?.teachers?.length
+    ) {
+      setTeachers(result.data.teachers);
+    }
+
+    setLoading(false);
+  }
 
   function handleChange(index, field, value) {
     const updated = [...teachers];
@@ -53,15 +79,27 @@ export default function TeachersForm() {
 
     setSaving(true);
 
-    // API Integration Next Step
+    const current = await getProfile();
+    const existing = current.data || {};
 
-    setTimeout(() => {
-      setSaving(false);
+    const result = await saveProfile({
+      ...existing,
+      teachers,
+    });
 
-      setMessageType("success");
+    setMessageType(
+      result.success ? "success" : "error"
+    );
+    setMessage(
+      result.success
+        ? "Teachers saved successfully."
+        : result.message
+    );
+    setSaving(false);
+  }
 
-      setMessage("Teachers saved successfully.");
-    }, 500);
+  if (loading) {
+    return <Loader text="Loading Teachers..." />;
   }
 
   return (

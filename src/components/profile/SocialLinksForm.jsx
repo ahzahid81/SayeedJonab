@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Alert from "@/components/common/Alert";
 import Button from "@/components/common/Button";
 import InputField from "@/components/common/InputField";
+import Loader from "@/components/common/Loader";
+import {
+  getProfile,
+  saveProfile,
+} from "@/services/profileService";
 
 const initialData = {
   website: "",
@@ -21,12 +26,33 @@ export default function SocialLinksForm() {
   const [formData, setFormData] =
     useState(initialData);
 
+  const [loading, setLoading] = useState(true);
+
   const [saving, setSaving] = useState(false);
 
   const [message, setMessage] = useState("");
 
   const [messageType, setMessageType] =
     useState("success");
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  async function loadProfile() {
+    setLoading(true);
+
+    const result = await getProfile();
+
+    if (result.success && result.data?.socialLinks) {
+      setFormData({
+        ...initialData,
+        ...result.data.socialLinks,
+      });
+    }
+
+    setLoading(false);
+  }
 
   function handleChange(field, value) {
     setFormData((prev) => ({
@@ -40,17 +66,27 @@ export default function SocialLinksForm() {
 
     setSaving(true);
 
-    // API Integration Next Step
+    const current = await getProfile();
+    const existing = current.data || {};
 
-    setTimeout(() => {
-      setSaving(false);
+    const result = await saveProfile({
+      ...existing,
+      socialLinks: formData,
+    });
 
-      setMessageType("success");
+    setMessageType(
+      result.success ? "success" : "error"
+    );
+    setMessage(
+      result.success
+        ? "Social links saved successfully."
+        : result.message
+    );
+    setSaving(false);
+  }
 
-      setMessage(
-        "Social links saved successfully."
-      );
-    }, 500);
+  if (loading) {
+    return <Loader text="Loading Social Links..." />;
   }
 
   return (

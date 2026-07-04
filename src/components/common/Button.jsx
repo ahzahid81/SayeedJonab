@@ -9,16 +9,16 @@ export default function Button({
 }) {
   const variants = {
     primary:
-      "bg-green-700 hover:bg-green-800 text-white",
+      "bg-emerald-800 hover:bg-emerald-900 text-white shadow-lg shadow-emerald-900/10",
 
     secondary:
-      "bg-gray-200 hover:bg-gray-300 text-gray-800",
+      "bg-slate-100 hover:bg-slate-200 text-slate-800",
 
     danger:
       "bg-red-600 hover:bg-red-700 text-white",
 
     success:
-      "bg-blue-600 hover:bg-blue-700 text-white",
+      "bg-teal-700 hover:bg-teal-800 text-white",
   };
 
   return (
@@ -27,7 +27,7 @@ export default function Button({
       disabled={disabled}
       onClick={onClick}
       className={`
-        rounded-lg
+        rounded-xl
         px-6
         py-3
         font-semibold

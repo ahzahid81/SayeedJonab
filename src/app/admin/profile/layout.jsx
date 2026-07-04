@@ -41,76 +41,35 @@ const profileMenus = [
 
 export default function ProfileLayout({ children }) {
   return (
-    <div className="grid grid-cols-12 gap-6">
-
-      {/* Left Sidebar */}
-
-      <aside className="col-span-3">
-
-        <div className="rounded-xl bg-white shadow">
-
-          <div className="border-b p-5">
-
-            <h2 className="text-xl font-bold">
-              Profile
+    <div className="grid gap-6 xl:grid-cols-[280px_1fr]">
+      <aside>
+        <div className="sticky top-28 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="border-b border-slate-100 p-3">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">
+              Scholar
+            </p>
+            <h2 className="mt-1 text-xl font-black text-slate-950">
+              Profile Setup
             </h2>
-
           </div>
 
-          <div className="p-4">
-
+          <div className="mt-3 grid gap-1">
             {profileMenus.map((menu) => (
-
               <Link
                 key={menu.href}
                 href={menu.href}
-                className="mb-2 block rounded-lg px-4 py-3 transition hover:bg-green-100 hover:text-green-700"
+                className="rounded-2xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-800"
               >
                 {menu.title}
               </Link>
-
             ))}
-
           </div>
-
         </div>
-
       </aside>
 
-      {/* Right Content */}
-
-      <section className="col-span-9">
-
-        <div className="rounded-xl bg-white shadow">
-
-          {/* Language Tabs */}
-
-          <div className="flex gap-2 border-b p-5">
-
-            <button className="rounded-lg bg-green-700 px-5 py-2 text-white">
-              🇧🇩 বাংলা
-            </button>
-
-            <button className="rounded-lg border px-5 py-2">
-              🇬🇧 English
-            </button>
-
-            <button className="rounded-lg border px-5 py-2">
-              🇸🇦 العربية
-            </button>
-
-          </div>
-
-          <div className="p-8">
-
-            {children}
-
-          </div>
-
-        </div>
-
+      <section className="min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm lg:p-8">
+        {children}
       </section>
-
     </div>
   );
 }

@@ -1,6 +1,20 @@
 import Link from "next/link";
 
-export default async function ContactSection({profile}) {
+export default async function ContactSection({
+  profile,
+  settings,
+}) {
+  const language =
+    profile?.settings?.defaultLanguage || "bangla";
+  const address =
+    profile?.officeAddress ||
+    profile?.address ||
+    settings?.address?.[language] ||
+    "";
+  const email = profile?.email || settings?.email || "";
+  const phone = profile?.phone || settings?.phone || "";
+  const whatsapp =
+    profile?.whatsapp || settings?.whatsapp || "";
 
   return (
     <section className="bg-gray-900 py-20 text-white">
@@ -36,7 +50,7 @@ export default async function ContactSection({profile}) {
                 </p>
 
                 <p className="text-lg font-semibold">
-                  {profile?.phone || "-"}
+                  {phone || "-"}
                 </p>
               </div>
 
@@ -46,7 +60,7 @@ export default async function ContactSection({profile}) {
                 </p>
 
                 <p className="text-lg font-semibold">
-                  {profile?.email || "-"}
+                  {email || "-"}
                 </p>
               </div>
 
@@ -56,7 +70,7 @@ export default async function ContactSection({profile}) {
                 </p>
 
                 <p className="text-lg font-semibold">
-                  {profile?.address || "-"}
+                  {address || "-"}
                 </p>
               </div>
 
@@ -64,9 +78,9 @@ export default async function ContactSection({profile}) {
 
             <div className="mt-10 flex flex-wrap gap-4">
 
-              {profile?.whatsapp && (
+              {whatsapp && (
                 <Link
-                  href={`https://wa.me/${profile.whatsapp}`}
+                  href={`https://wa.me/${whatsapp}`}
                   target="_blank"
                   className="rounded-xl bg-green-600 px-6 py-3 font-semibold transition hover:bg-green-700"
                 >
@@ -74,9 +88,9 @@ export default async function ContactSection({profile}) {
                 </Link>
               )}
 
-              {profile?.email && (
+              {email && (
                 <Link
-                  href={`mailto:${profile.email}`}
+                  href={`mailto:${email}`}
                   className="rounded-xl border border-white px-6 py-3 font-semibold transition hover:bg-white hover:text-gray-900"
                 >
                   Email

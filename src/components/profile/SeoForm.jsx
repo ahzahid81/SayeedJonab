@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Alert from "@/components/common/Alert";
 import Button from "@/components/common/Button";
@@ -8,6 +8,11 @@ import InputField from "@/components/common/InputField";
 import TextareaField from "@/components/common/TextareaField";
 import LanguageTabs from "@/components/profile/LanguageTabs";
 import ImageUploader from "@/components/common/ImageUploader";
+import Loader from "@/components/common/Loader";
+import {
+  getProfile,
+  saveProfile,
+} from "@/services/profileService";
 
 const initialData = {
   keywords: "",
@@ -39,12 +44,45 @@ export default function SeoForm() {
   const [activeLanguage, setActiveLanguage] =
     useState("bangla");
 
+  const [loading, setLoading] = useState(true);
+
   const [saving, setSaving] = useState(false);
 
   const [message, setMessage] = useState("");
 
   const [messageType, setMessageType] =
     useState("success");
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  async function loadProfile() {
+    setLoading(true);
+
+    const result = await getProfile();
+
+    if (result.success && result.data?.seo) {
+      setFormData({
+        ...initialData,
+        ...result.data.seo,
+        bangla: {
+          ...initialData.bangla,
+          ...result.data.seo.bangla,
+        },
+        english: {
+          ...initialData.english,
+          ...result.data.seo.english,
+        },
+        arabic: {
+          ...initialData.arabic,
+          ...result.data.seo.arabic,
+        },
+      });
+    }
+
+    setLoading(false);
+  }
 
   function handleLanguageChange(field, value) {
     setFormData((prev) => ({
@@ -68,15 +106,27 @@ export default function SeoForm() {
 
     setSaving(true);
 
-    // API Integration Next Step
+    const current = await getProfile();
+    const existing = current.data || {};
 
-    setTimeout(() => {
-      setSaving(false);
+    const result = await saveProfile({
+      ...existing,
+      seo: formData,
+    });
 
-      setMessageType("success");
+    setMessageType(
+      result.success ? "success" : "error"
+    );
+    setMessage(
+      result.success
+        ? "SEO information saved successfully."
+        : result.message
+    );
+    setSaving(false);
+  }
 
-      setMessage("SEO information saved successfully.");
-    }, 500);
+  if (loading) {
+    return <Loader text="Loading SEO..." />;
   }
 
   return (

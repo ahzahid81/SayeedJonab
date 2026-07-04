@@ -15,11 +15,17 @@ export default async function HomePage() {
     profile,
     contents,
     programs,
+    settings,
   } = await getHomepageData();
 
   return (
     <>
-      <HeroSection profile={profile} />
+      <HeroSection
+        profile={profile}
+        contents={contents}
+        programs={programs}
+        settings={settings}
+      />
 
       <AboutSection profile={profile} />
 
@@ -31,7 +37,10 @@ export default async function HomePage() {
         programs={programs}
       />
 
-      <ContactSection profile={profile} />
+      <ContactSection
+        profile={profile}
+        settings={settings}
+      />
     </>
   );
 }

@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Alert from "@/components/common/Alert";
 import Button from "@/components/common/Button";
+import Loader from "@/components/common/Loader";
+import {
+  getProfile,
+  saveProfile,
+} from "@/services/profileService";
 
 const initialData = {
   status: "published",
@@ -16,12 +21,30 @@ const initialData = {
 
 export default function SettingsForm() {
   const [formData, setFormData] = useState(initialData);
-
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] =
+    useState("success");
 
-  const [messageType, setMessageType] = useState("success");
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  async function loadProfile() {
+    setLoading(true);
+
+    const result = await getProfile();
+
+    if (result.success && result.data?.settings) {
+      setFormData({
+        ...initialData,
+        ...result.data.settings,
+      });
+    }
+
+    setLoading(false);
+  }
 
   function handleCheckbox(field) {
     setFormData((prev) => ({
@@ -39,18 +62,30 @@ export default function SettingsForm() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-
     setSaving(true);
 
-    // API Integration (Next Step)
+    const current = await getProfile();
+    const existing = current.data || {};
 
-    setTimeout(() => {
-      setSaving(false);
+    const result = await saveProfile({
+      ...existing,
+      settings: formData,
+      isPublished: formData.status === "published",
+    });
 
-      setMessageType("success");
+    setMessageType(
+      result.success ? "success" : "error"
+    );
+    setMessage(
+      result.success
+        ? "Settings saved successfully."
+        : result.message
+    );
+    setSaving(false);
+  }
 
-      setMessage("Settings saved successfully.");
-    }, 500);
+  if (loading) {
+    return <Loader text="Loading Settings..." />;
   }
 
   return (
@@ -58,12 +93,7 @@ export default function SettingsForm() {
       onSubmit={handleSubmit}
       className="space-y-8"
     >
-      <Alert
-        type={messageType}
-        message={message}
-      />
-
-      {/* Publish Status */}
+      <Alert type={messageType} message={message} />
 
       <div>
         <label className="mb-2 block font-semibold">
@@ -77,82 +107,33 @@ export default function SettingsForm() {
           }
           className="w-full rounded-lg border border-gray-300 px-4 py-3"
         >
-          <option value="published">
-            Published
-          </option>
-
-          <option value="draft">
-            Draft
-          </option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
         </select>
       </div>
 
-      {/* Options */}
-
-      <div className="space-y-4">
-
-        <label className="flex items-center gap-3">
-
-          <input
-            type="checkbox"
-            checked={formData.featured}
-            onChange={() =>
-              handleCheckbox("featured")
-            }
-          />
-
-          Featured Profile
-
-        </label>
-
-        <label className="flex items-center gap-3">
-
-          <input
-            type="checkbox"
-            checked={formData.showOnHomepage}
-            onChange={() =>
-              handleCheckbox("showOnHomepage")
-            }
-          />
-
-          Show on Homepage
-
-        </label>
-
-        <label className="flex items-center gap-3">
-
-          <input
-            type="checkbox"
-            checked={formData.showContact}
-            onChange={() =>
-              handleCheckbox("showContact")
-            }
-          />
-
-          Show Contact Information
-
-        </label>
-
-        <label className="flex items-center gap-3">
-
-          <input
-            type="checkbox"
-            checked={formData.showSocialLinks}
-            onChange={() =>
-              handleCheckbox("showSocialLinks")
-            }
-          />
-
-          Show Social Links
-
-        </label>
-
+      <div className="grid gap-4 md:grid-cols-2">
+        {[
+          ["featured", "Featured Profile"],
+          ["showOnHomepage", "Show on Homepage"],
+          ["showContact", "Show Contact Information"],
+          ["showSocialLinks", "Show Social Links"],
+        ].map(([field, label]) => (
+          <label
+            key={field}
+            className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3"
+          >
+            <input
+              type="checkbox"
+              checked={formData[field]}
+              onChange={() => handleCheckbox(field)}
+            />
+            {label}
+          </label>
+        ))}
       </div>
 
-      {/* Default Language */}
-
       <div>
-
         <label className="mb-2 block font-semibold">
           Default Website Language
         </label>
@@ -167,31 +148,15 @@ export default function SettingsForm() {
           }
           className="w-full rounded-lg border border-gray-300 px-4 py-3"
         >
-          <option value="bangla">
-            🇧🇩 Bangla
-          </option>
-
-          <option value="english">
-            🇬🇧 English
-          </option>
-
-          <option value="arabic">
-            🇸🇦 العربية
-          </option>
-
+          <option value="bangla">Bangla</option>
+          <option value="english">English</option>
+          <option value="arabic">Arabic</option>
         </select>
-
       </div>
 
-      <Button
-        type="submit"
-        disabled={saving}
-      >
-        {saving
-          ? "Saving..."
-          : "Save Settings"}
+      <Button type="submit" disabled={saving}>
+        {saving ? "Saving..." : "Save Settings"}
       </Button>
-
     </form>
   );
 }
