@@ -1,43 +1,96 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Globe, Menu, Sparkles, X } from "lucide-react";
+import { getLocalizedValue, getSavedLanguage, saveLanguage } from "@/utils/language";
 
 import Container from "@/components/common/Container";
 
-const menus = [
-  {
-    name: "Home",
-    href: "/",
-  },
-  {
-    name: "About",
-    href: "/about",
-  },
-  {
-    name: "Content",
-    href: "/content",
-  },
-  {
-    name: "Programs",
-    href: "/programs",
-  },
-  {
-    name: "Contact",
-    href: "/contact",
-  },
-];
+export const menus = {
+  en: [
+    {
+      label: "Home",
+      href: "/",
+    },
+    {
+      label: "About",
+      href: "/about",
+    },
+    {
+      label: "Content",
+      href: "/content",
+    },
+    {
+      label: "Programs",
+      href: "/programs",
+    },
+    {
+      label: "Contact",
+      href: "/contact",
+    },
+  ],
+
+  bn: [
+    {
+      label: "হোম",
+      href: "/",
+    },
+    {
+      label: "পরিচিতি",
+      href: "/about",
+    },
+    {
+      label: "কনটেন্ট",
+      href: "/content",
+    },
+    {
+      label: "প্রোগ্রামসমূহ",
+      href: "/programs",
+    },
+    {
+      label: "যোগাযোগ",
+      href: "/contact",
+    },
+  ],
+
+  ar: [
+    {
+      label: "الرئيسية",
+      href: "/",
+    },
+    {
+      label: "نبذة",
+      href: "/about",
+    },
+    {
+      label: "المحتوى",
+      href: "/content",
+    },
+    {
+      label: "البرامج",
+      href: "/programs",
+    },
+    {
+      label: "اتصل بنا",
+      href: "/contact",
+    },
+  ],
+};
+
+
 
 export default function Navbar({ settings }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const siteName =
-    settings?.websiteName?.english ||
-    settings?.websiteName?.bangla ||
-    "Sayeed Al Madani";
+  const [language, setLanguage] = useState("en");
 
+  useEffect(() => {
+    setLanguage(getSavedLanguage());
+  }, []);
+
+  const siteName = getLocalizedValue(settings?.websiteName, language) || "HD: Sayeed Bin Nuruzzaman"
   return (
     <header className="sticky top-0 z-50 border-b border-emerald-900/10 bg-white/90 shadow-[0_18px_60px_rgba(15,23,42,0.08)] backdrop-blur-xl">
       <Container className="flex h-20 items-center justify-between">
@@ -70,17 +123,16 @@ export default function Navbar({ settings }) {
 
         {/* Desktop Menu */}
         <nav className="hidden items-center rounded-full border border-emerald-900/10 bg-emerald-950/[0.03] p-1.5 shadow-inner shadow-white lg:flex">
-          {menus.map((menu) => (
+          {menus[language].map((menu) => (
             <Link
-              key={`${menu.name}-${menu.href}`}
+              key={menu.href}
               href={menu.href}
-              className={`relative rounded-full px-4 py-2 text-sm font-semibold transition ${
-                pathname === menu.href
-                  ? "bg-white text-emerald-800 shadow-sm ring-1 ring-emerald-900/10"
-                  : "text-slate-600 hover:bg-white/70 hover:text-emerald-800"
-              }`}
+              className={`relative rounded-full px-4 py-2 text-sm font-semibold transition ${pathname === menu.href
+                ? "bg-white text-emerald-800 shadow-sm ring-1 ring-emerald-900/10"
+                : "text-slate-600 hover:bg-white/70 hover:text-emerald-800"
+                }`}
             >
-              {menu.name}
+              {menu.label}
             </Link>
           ))}
         </nav>
@@ -90,10 +142,18 @@ export default function Navbar({ settings }) {
           <div className="relative flex items-center gap-2 rounded-full border border-emerald-900/10 bg-white px-4 py-2.5 shadow-sm">
             <Globe size={18} className="text-emerald-700" />
 
-            <select className="appearance-none bg-transparent pr-7 text-sm font-semibold text-slate-700 outline-none">
-              <option>English</option>
-              <option>বাংলা</option>
-              <option>العربية</option>
+            <select
+              value={language}
+              onChange={(e) => {
+                const value = e.target.value;
+                setLanguage(value);
+                saveLanguage(value);
+                window.location.reload();
+              }} className="appearance-none bg-transparent pr-7 text-sm font-semibold text-slate-700 outline-none"
+            >
+              <option value="en">English</option>
+              <option value="bn">বাংলা</option>
+              <option value="ar">العربية</option>
             </select>
 
             <ChevronDown
@@ -134,18 +194,17 @@ export default function Navbar({ settings }) {
         <div className="border-t border-emerald-900/10 bg-white/95 shadow-2xl shadow-emerald-950/10 backdrop-blur-xl lg:hidden">
           <Container className="py-4">
             <div className="grid gap-2 rounded-3xl border border-emerald-900/10 bg-gradient-to-b from-white to-emerald-50/60 p-3 shadow-sm">
-              {menus.map((menu) => (
+              {menus[language].map((menu) => (
                 <Link
-                  key={`${menu.name}-${menu.href}`}
+                  key={menu.href}
                   href={menu.href}
                   onClick={() => setIsOpen(false)}
-                  className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
-                    pathname === menu.href
-                      ? "bg-emerald-800 text-white shadow-md shadow-emerald-900/15"
-                      : "text-slate-700 hover:bg-white hover:text-emerald-800"
-                  }`}
+                  className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${pathname === menu.href
+                    ? "bg-emerald-800 text-white shadow-md shadow-emerald-900/15"
+                    : "text-slate-700 hover:bg-white hover:text-emerald-800"
+                    }`}
                 >
-                  {menu.name}
+                  {menu.label}
                 </Link>
               ))}
 
