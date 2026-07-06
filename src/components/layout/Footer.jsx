@@ -1,22 +1,37 @@
+"use client";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { FaFacebookF, FaTelegramPlane, FaYoutube } from "react-icons/fa";
+import { useLanguage } from "@/context/LanguageContext";
 
-export default function Footer({ settings }) {
+export default function Footer({ settings, profile }) {
   const year = new Date().getFullYear();
-  const siteName =
-    settings?.websiteName?.english ||
-    settings?.websiteName?.bangla ||
-    "Islamic Scholar CMS";
-  const address =
-    settings?.address?.english ||
-    settings?.address?.bangla ||
-    "";
-  const copyright =
-    settings?.footerCopyright?.english ||
-    settings?.footerCopyright?.bangla ||
-    `© ${year} ${siteName}. All Rights Reserved.`;
-
+  const { t } = useLanguage();
+  const siteName = t(settings?.websiteName);
+  const address = t(settings?.address);
+  const copyright = t(settings?.footerCopyright);
+  const quickLinks = [
+    {
+      key: "home",
+      href: "/",
+    },
+    {
+      key: "about",
+      href: "/about",
+    },
+    {
+      key: "content",
+      href: "/content",
+    },
+    {
+      key: "programs",
+      href: "/programs",
+    },
+    {
+      key: "contact",
+      href: "/contact",
+    },
+  ];
   const socialLinks = [
     {
       href: settings?.social?.facebook,
@@ -47,31 +62,22 @@ export default function Footer({ settings }) {
               {siteName}
             </h2>
 
-            <p className="leading-7 text-emerald-100">
-              Khutbah, lectures, programs and dawah
-              activities managed from the admin panel.
-            </p>
+            {profile?.bangla?.shortBio}
           </div>
 
           <div>
             <h3 className="mb-4 font-semibold">
-              Quick Links
+              {t("quickLinks")}
             </h3>
 
             <div className="flex flex-col gap-3">
-              {[
-                ["Home", "/"],
-                ["Biography", "/about"],
-                ["Content", "/content"],
-                ["Programs", "/programs"],
-                ["Contact", "/contact"],
-              ].map(([label, href]) => (
+              {quickLinks.map((item) => (
                 <Link
-                  key={href}
-                  href={href}
+                  key={item.href}
+                  href={item.href}
                   className="text-emerald-100 transition hover:text-yellow-300"
                 >
-                  {label}
+                  {t(item.key)}
                 </Link>
               ))}
             </div>
@@ -79,7 +85,7 @@ export default function Footer({ settings }) {
 
           <div>
             <h3 className="mb-4 font-semibold">
-              Contact
+              {t("contact")}
             </h3>
 
             <div className="space-y-4 text-emerald-100">
@@ -108,7 +114,7 @@ export default function Footer({ settings }) {
 
           <div>
             <h3 className="mb-4 font-semibold">
-              Follow Us
+              {t("followUs")}
             </h3>
 
             <div className="flex gap-4">
@@ -127,9 +133,8 @@ export default function Footer({ settings }) {
             </div>
           </div>
         </div>
-
         <div className="mt-12 border-t border-emerald-800 pt-6 text-center text-sm text-emerald-200">
-          {copyright}
+          © {year} {copyright}. {t("copyright")}
         </div>
       </div>
     </footer>

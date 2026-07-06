@@ -1,104 +1,283 @@
 "use client";
 
 import Link from "next/link";
-import { PlayCircle, BookOpen, CalendarDays } from "lucide-react";
+import {
+  Globe,
+  PlayCircle,
+  User,
+} from "lucide-react";
 
-export default function Hero() {
+import { FaFacebookF, FaYoutube } from "react-icons/fa";
+
+import { useLanguage } from "@/context/LanguageContext";
+
+export default function HeroSection({
+  profile,
+  settings,
+  contents = [],
+  programs = [],
+}) {
+  const {
+    t,
+    localize,
+    isRTL,
+  } = useLanguage();
+
+  const scholar = localize(profile);
+
+  const websiteName = t(settings?.websiteName);
+
+  const website = profile?.socialLinks?.website;
+
+  const facebook =
+    settings?.social?.facebook ||
+    profile?.socialLinks?.facebook;
+
+  const youtube =
+    settings?.social?.youtube ||
+    profile?.socialLinks?.youtube;
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-green-900 via-green-800 to-emerald-700 text-white">
-      <div className="absolute inset-0 bg-black/20"></div>
+    <section className="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-green-700 text-white">
 
-      <div className="relative max-w-7xl mx-auto px-6 py-24 lg:py-32">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          {/* Left */}
-          <div>
-            <span className="inline-block bg-white/10 border border-white/20 px-4 py-2 rounded-full text-sm">
-              Official Website
-            </span>
+      {/* Background */}
+      <div className="absolute inset-0 bg-black/20" />
 
-            <h1 className="mt-6 text-5xl md:text-6xl font-bold leading-tight">
-              Sayeed Bin
-              <br />
-              Nuruzzaman
-              <span className="block text-yellow-300">
-                Al Madani
-              </span>
-            </h1>
+      <div className="relative mx-auto grid max-w-7xl gap-16 px-6 py-20 lg:grid-cols-2 lg:items-center">
 
-            <p className="mt-6 text-lg text-green-100 leading-8">
-              Representative Da'ee,
-              Ministry of Islamic Affairs,
-              Dawah and Guidance,
-              Kingdom of Saudi Arabia.
+        {/* ================= LEFT ================= */}
+
+        <div className={isRTL ? "text-right" : "text-left"}>
+
+          {/* Badge */}
+
+          <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur">
+
+            <Globe size={16} className="me-2" />
+
+            {t("officialWebsite")}
+
+          </span>
+
+          {/* Name */}
+
+          <h1 className="mt-8 text-4xl font-black leading-tight md:text-6xl">
+
+            {scholar?.name}
+
+          </h1>
+
+          {/* Title */}
+
+          {scholar?.title && (
+
+            <h2 className="mt-5 text-2xl font-semibold text-yellow-300">
+
+              {scholar.title}
+
+            </h2>
+
+          )}
+
+          {/* Short Bio */}
+
+          {scholar?.shortBio && (
+
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-emerald-100">
+
+              {scholar.shortBio}
+
             </p>
 
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Link
-                href="/khutbah"
-                className="bg-white text-green-800 font-semibold px-6 py-3 rounded-xl hover:bg-gray-100 transition"
-              >
-                Latest Khutbah
-              </Link>
+          )}
 
-              <Link
-                href="/about"
-                className="border border-white px-6 py-3 rounded-xl hover:bg-white hover:text-green-800 transition"
-              >
-                Biography
-              </Link>
-            </div>
+          {/* CTA */}
 
-            <div className="mt-12 grid grid-cols-3 gap-5">
-              <div className="bg-white/10 rounded-xl p-5 text-center">
-                <BookOpen className="mx-auto mb-2" size={32} />
-                <h3 className="text-2xl font-bold">250+</h3>
-                <p className="text-sm text-green-100">
-                  Lectures
-                </p>
-              </div>
+          <div className="mt-10 flex flex-wrap gap-4">
 
-              <div className="bg-white/10 rounded-xl p-5 text-center">
-                <PlayCircle className="mx-auto mb-2" size={32} />
-                <h3 className="text-2xl font-bold">120+</h3>
-                <p className="text-sm text-green-100">
-                  Khutbah
-                </p>
-              </div>
+            <Link
+              href="/content"
+              className="rounded-xl bg-white px-7 py-3 font-semibold text-emerald-900 transition hover:bg-gray-100"
+            >
+              {t("latestContent")}
+            </Link>
 
-              <div className="bg-white/10 rounded-xl p-5 text-center">
-                <CalendarDays className="mx-auto mb-2" size={32} />
-                <h3 className="text-2xl font-bold">80+</h3>
-                <p className="text-sm text-green-100">
-                  Programs
-                </p>
-              </div>
-            </div>
+            <Link
+              href="/about"
+              className="rounded-xl border border-white px-7 py-3 font-semibold transition hover:bg-white hover:text-emerald-900"
+            >
+              {t("about")}
+            </Link>
+
           </div>
 
-          {/* Right */}
-          <div className="flex justify-center">
-            <div className="w-full max-w-md">
-              <div className="bg-white/10 backdrop-blur rounded-3xl p-5 shadow-2xl">
-                <img
-                  src="/images/scholar.jpg"
-                  alt="Sayeed Bin Nuruzzaman Al Madani"
-                  className="w-full h-[550px] object-cover rounded-2xl"
-                />
+          {/* Social Links */}
 
-                <div className="mt-5 text-center">
-                  <h2 className="text-2xl font-bold">
-                    Sayeed Bin Nuruzzaman Al Madani
-                  </h2>
+          <div className="mt-10 flex flex-wrap gap-4">
 
-                  <p className="text-green-200 mt-2">
-                    Imam • Khateeb • Islamic Scholar
-                  </p>
-                </div>
-              </div>
-            </div>
+            {website && (
+
+              <a
+                href={website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-3 transition hover:bg-white hover:text-emerald-900"
+              >
+                <Globe size={18} />
+
+                Website
+              </a>
+
+            )}
+
+            {youtube && (
+
+              <a
+                href={youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-3 transition hover:bg-red-600"
+              >
+                <FaYoutube />
+
+                YouTube
+              </a>
+
+            )}
+
+            {facebook && (
+
+              <a
+                href={facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-3 transition hover:bg-blue-600"
+              >
+                <FaFacebookF />
+
+                Facebook
+              </a>
+
+            )}
+
           </div>
+                    {/* Statistics */}
+
+          <div className="mt-14 grid grid-cols-3 gap-5">
+
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-5 text-center backdrop-blur">
+
+              <PlayCircle
+                size={34}
+                className="mx-auto mb-3 text-yellow-300"
+              />
+
+              <h3 className="text-3xl font-black">
+                {contents?.length || 0}
+              </h3>
+
+              <p className="mt-2 text-sm text-emerald-100">
+                {t("latestContent")}
+              </p>
+
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-5 text-center backdrop-blur">
+
+              <User
+                size={34}
+                className="mx-auto mb-3 text-yellow-300"
+              />
+
+              <h3 className="text-3xl font-black">
+                1
+              </h3>
+
+              <p className="mt-2 text-sm text-emerald-100">
+                {t("scholar")}
+              </p>
+
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-5 text-center backdrop-blur">
+
+              <Globe
+                size={34}
+                className="mx-auto mb-3 text-yellow-300"
+              />
+
+              <h3 className="text-3xl font-black">
+                {programs?.length || 0}
+              </h3>
+
+              <p className="mt-2 text-sm text-emerald-100">
+                {t("programs")}
+              </p>
+
+            </div>
+
+          </div>
+
         </div>
+
+        {/* ================= RIGHT ================= */}
+
+        <div className="flex justify-center">
+
+          <div className="w-full max-w-md">
+
+            <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/10 p-5 shadow-2xl backdrop-blur">
+
+              <img
+                src={
+                  profile?.profileImage ||
+                  "/images/default-profile.png"
+                }
+                alt={scholar?.name || websiteName}
+                className="h-[550px] w-full rounded-2xl object-cover"
+              />
+
+              <div className="mt-6 text-center">
+
+                <h2 className="text-3xl font-bold">
+
+                  {scholar?.name}
+
+                </h2>
+
+                {scholar?.title && (
+
+                  <p className="mt-3 text-emerald-200">
+
+                    {scholar.title}
+
+                  </p>
+
+                )}
+
+                {(profile?.city || profile?.country) && (
+
+                  <p className="mt-4 text-sm text-emerald-100">
+
+                    {[profile?.city, profile?.country]
+                      .filter(Boolean)
+                      .join(", ")}
+
+                  </p>
+
+                )}
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
       </div>
+
     </section>
+
   );
 }

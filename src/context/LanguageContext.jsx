@@ -56,11 +56,27 @@ export function LanguageProvider({ children }) {
         document.body.classList.add(config.font);
     }, [language]);
 
+    function localize(data) {
+        if (!data) return {};
+
+        const key = LANGUAGE_MAP[language].key;
+
+        return (
+            data[key] ||
+            data.english ||
+            data.bangla ||
+            data.arabic ||
+            {}
+        );
+    }
+
     const value = useMemo(
         () => ({
             language,
 
             setLanguage,
+
+            localize,
 
             isRTL: LANGUAGE_MAP[language].dir === "rtl",
 
