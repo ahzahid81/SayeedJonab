@@ -43,7 +43,7 @@ export default function Navbar({ settings }) {
 
   const siteName = t(settings?.websiteName);
   return (
-    <header  dir={isRTL ? "rtl" : "ltr"} className="sticky top-0 z-50 border-b border-emerald-900/10 bg-white/90 shadow-[0_18px_60px_rgba(15,23,42,0.08)] backdrop-blur-xl">
+    <header dir={isRTL ? "rtl" : "ltr"} className="sticky top-0 z-50 border-b border-emerald-900/10 bg-white/90 shadow-[0_18px_60px_rgba(15,23,42,0.08)] backdrop-blur-xl">
       <Container className="flex h-20 items-center justify-between">
         {/* Logo */}
         <Link href="/" className="group flex items-center gap-3">
@@ -143,7 +143,7 @@ export default function Navbar({ settings }) {
         <div className="border-t border-emerald-900/10 bg-white/95 shadow-2xl shadow-emerald-950/10 backdrop-blur-xl lg:hidden">
           <Container className="py-4">
             <div className="grid gap-2 rounded-3xl border border-emerald-900/10 bg-gradient-to-b from-white to-emerald-50/60 p-3 shadow-sm">
-              {menus[language].map((menu) => (
+              {menus.map((menu) => (
                 <Link
                   key={menu.href}
                   href={menu.href}
