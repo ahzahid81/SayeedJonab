@@ -6,10 +6,12 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export default function Footer({ settings, profile }) {
   const year = new Date().getFullYear();
-  const { t } = useLanguage();
+  const { t, localize } = useLanguage();
   const siteName = t(settings?.websiteName);
   const address = t(settings?.address);
   const copyright = t(settings?.footerCopyright);
+  const profileText = localize(profile);
+  const shortBio = profileText?.shortBio || "";
   const quickLinks = [
     {
       key: "home",
@@ -62,7 +64,11 @@ export default function Footer({ settings, profile }) {
               {siteName}
             </h2>
 
-            {profile?.bangla?.shortBio}
+            {shortBio && (
+              <p className="mt-2 line-clamp-4 text-sm leading-7 text-emerald-100/80">
+                {shortBio}
+              </p>
+            )}
           </div>
 
           <div>

@@ -8,31 +8,33 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-en);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-en), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-.font-en{
-    font-family: var(--font-en);
+::selection {
+  background-color: rgba(4, 120, 87, 0.18);
 }
 
-.font-bn{
-    font-family: var(--font-bn);
+html {
+  scroll-behavior: smooth;
 }
 
-.font-ar{
-    font-family: var(--font-ar);
+.font-en {
+  font-family: var(--font-en);
+}
+
+.font-bn {
+  font-family: var(--font-bn);
+}
+
+.font-ar {
+  font-family: var(--font-ar);
 }

@@ -79,3 +79,24 @@ export async function getSiteSettings() {
     return null;
   }
 }
+
+export async function getSiteProfile() {
+  try {
+    await connectDB();
+
+    const profile = await Profile.findOne({
+      isPublished: true,
+      "settings.showOnHomepage": { $ne: false },
+    })
+      .select("bangla english arabic")
+      .lean();
+
+    return profile
+      ? JSON.parse(JSON.stringify(profile))
+      : null;
+  } catch (error) {
+    console.error("Site Profile Error:", error);
+
+    return null;
+  }
+}

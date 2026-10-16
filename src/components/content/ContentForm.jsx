@@ -44,7 +44,7 @@ const defaultData = {
 
   category: "",
 
-  khutbahDate: "",
+  publishDate: "",
 
   youtubeUrl: "",
 
@@ -65,9 +65,16 @@ export default function ContentForm({
   initialData = null,
   isEdit = false,
 }) {
-  const [formData, setFormData] = useState(
-    initialData || defaultData
-  );
+  const [formData, setFormData] = useState(() => {
+    if (!initialData) return defaultData;
+
+    return {
+      ...initialData,
+      tags: Array.isArray(initialData.tags)
+        ? initialData.tags.join(", ")
+        : initialData.tags || "",
+    };
+  });
 
   const [activeLanguage, setActiveLanguage] =
     useState("bangla");
@@ -104,15 +111,23 @@ export default function ContentForm({
 
     setMessage("");
 
+    const payload = {
+      ...formData,
+      tags: String(formData.tags || "")
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean),
+    };
+
     let result;
 
     if (isEdit) {
       result = await updateContent(
-        formData._id,
-        formData
+        payload._id,
+        payload
       );
     } else {
-      result = await createContent(formData);
+      result = await createContent(payload);
     }
 
     if (result.success) {
@@ -278,13 +293,13 @@ export default function ContentForm({
         />
 
         <InputField
-          label="Khutbah Date"
+          label="Publish Date"
           type="date"
-          name="khutbahDate"
-          value={formData.khutbahDate}
+          name="publishDate"
+          value={formData.publishDate}
           onChange={(e) =>
             handleChange(
-              "khutbahDate",
+              "publishDate",
               e.target.value
             )
           }

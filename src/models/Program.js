@@ -7,6 +7,22 @@ const programSchema = new mongoose.Schema(
       default: "",
     },
 
+    type: {
+      type: String,
+      enum: [
+        "conference",
+        "friday-khutbah",
+        "public-lecture",
+        "seminar",
+        "course",
+        "dawah-tour",
+        "ramadan-program",
+        "hajj-program",
+        "umrah-program",
+      ],
+      default: "conference",
+    },
+
     bangla: {
       title: String,
       shortDescription: String,

@@ -1,111 +1,67 @@
 "use client";
 
+import { use } from "react";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
-import PageHeader from "@/components/common/PageHeader";
-import PageCard from "@/components/common/PageCard";
-import Button from "@/components/common/Button";
 import Loader from "@/components/common/Loader";
+import PageCard from "@/components/common/PageCard";
+import PageHeader from "@/components/common/PageHeader";
+import ContentForm from "@/components/content/ContentForm";
 
-import ContentTable from "@/components/content/ContentTable";
-import DeleteContentDialog from "@/components/content/DeleteContentDialog";
+import { getContent } from "@/services/contentService";
 
-import {
-  getContents,
-  deleteContent,
-} from "@/services/contentService";
+export default function EditContentPage({
+  params,
+}) {
+  const { id } = use(params);
 
-export default function ContentPage() {
-  const [contents, setContents] = useState([]);
-
-  const [loading, setLoading] = useState(true);
-
-  const [deleting, setDeleting] =
-    useState(false);
-
-  const [selected, setSelected] =
+  const [content, setContent] =
     useState(null);
 
+  const [loading, setLoading] =
+    useState(true);
+
   useEffect(() => {
-    loadContents();
-  }, []);
+    let active = true;
 
-  async function loadContents() {
-    setLoading(true);
+    async function loadContent() {
+      setLoading(true);
 
-    const result = await getContents();
+      const result = await getContent(id);
 
-    if (result.success) {
-      setContents(result.data);
+      if (active && result.success) {
+        setContent(result.data);
+      }
+
+      if (active) setLoading(false);
     }
 
-    setLoading(false);
-  }
+    loadContent();
 
-  async function handleDelete() {
-    if (!selected) return;
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
-    setDeleting(true);
-
-    const result = await deleteContent(
-      selected._id
+  if (loading) {
+    return (
+      <Loader text="Loading Content..." />
     );
-
-    if (result.success) {
-      setContents((prev) =>
-        prev.filter(
-          (item) =>
-            item._id !== selected._id
-        )
-      );
-
-      setSelected(null);
-    }
-
-    setDeleting(false);
   }
 
   return (
     <>
       <PageHeader
-        title="Content"
-        description="Manage all contents."
+        title="Edit Content"
+        description="Update content information."
       />
 
       <PageCard>
-
-        <div className="mb-6 flex justify-end">
-
-          <Link href="/admin/content/create">
-
-            <Button>
-              + New Content
-            </Button>
-
-          </Link>
-
-        </div>
-
-        {loading ? (
-          <Loader text="Loading..." />
-        ) : (
-          <ContentTable
-            contents={contents}
-            onDelete={setSelected}
-          />
-        )}
-
+        <ContentForm
+          initialData={content}
+          isEdit={true}
+        />
       </PageCard>
-
-      <DeleteContentDialog
-        open={!!selected}
-        loading={deleting}
-        onClose={() =>
-          setSelected(null)
-        }
-        onConfirm={handleDelete}
-      />
     </>
   );
 }

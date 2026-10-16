@@ -6,6 +6,15 @@ import { ui } from "@/locales/ui";
 
 const LanguageContext = createContext(null);
 
+function toCamelCase(value) {
+    return String(value)
+        .replace(/-([a-z])/g, (_, letter) =>
+            letter.toUpperCase()
+        )
+        .replace(/\s+([a-z])/g, (_, letter) =>
+            letter.toUpperCase()
+        );
+}
 
 const LANGUAGE_MAP = {
     en: {
@@ -102,6 +111,7 @@ export function LanguageProvider({ children }) {
 
                     return (
                         ui[value]?.[language] ||
+                        ui[toCamelCase(value)]?.[language] ||
                         value
                     );
 

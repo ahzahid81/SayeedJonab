@@ -40,7 +40,7 @@ export default function AboutSection({ profile }) {
             <Image
               src={
                 profile?.profileImage ||
-                "/images/default-profile.png"
+                "/images/scholar.jpg"
               }
               width={700}
               height={850}

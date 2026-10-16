@@ -102,9 +102,9 @@ export default function ContentTable({
 
                             <td className="px-4 py-3">
 
-                                {item.khutbahDate
+                                {item.publishDate
                                     ? new Date(
-                                        item.khutbahDate
+                                        item.publishDate
                                     ).toLocaleDateString()
                                     : "-"}
 

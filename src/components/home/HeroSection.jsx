@@ -37,7 +37,7 @@ export default function HeroSection({
   const heroImage =
     profile?.coverImage ||
     profile?.profileImage ||
-    "/images/default-profile.png";
+    "/images/scholar.jpg";
 
   const facebook =
     settings?.social?.facebook ||

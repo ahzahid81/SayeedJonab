@@ -8,6 +8,8 @@ import {
   UserRound,
 } from "lucide-react";
 
+import AdminLogout from "@/components/admin/AdminLogout";
+
 export const metadata = {
   title: "Admin Dashboard",
 };
@@ -91,12 +93,16 @@ export default function AdminLayout({ children }) {
                 </h1>
               </div>
 
-              <Link
-                href="/"
-                className="rounded-full border border-emerald-900/10 bg-emerald-50 px-5 py-2.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100"
-              >
-                View Website
-              </Link>
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/"
+                  className="rounded-full border border-emerald-900/10 bg-emerald-50 px-5 py-2.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100"
+                >
+                  View Website
+                </Link>
+
+                <AdminLogout />
+              </div>
             </div>
           </header>
 
