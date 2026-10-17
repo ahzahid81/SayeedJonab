@@ -25,7 +25,7 @@ export async function getHomepageData() {
             publishDate: -1,
             createdAt: -1,
           })
-          .limit(6)
+          .limit(10)
           .lean(),
 
         Program.find({
@@ -44,22 +44,9 @@ export async function getHomepageData() {
         WebsiteSettings.findOne().lean(),
       ]);
 
-    // If there are no upcoming programs, fall back to the
-    // most recent ones so the homepage is never empty.
-    let programs = upcomingPrograms;
-
-    if (programs.length === 0) {
-      programs = await Program.find({
-        status: "published",
-      })
-        .sort({
-          featured: -1,
-          programDate: -1,
-          createdAt: -1,
-        })
-        .limit(6)
-        .lean();
-    }
+    // Only upcoming programs are shown on the homepage,
+    // ordered by date (timeline). Past programs are hidden.
+    const programs = upcomingPrograms;
 
     return {
       profile: profile ? JSON.parse(JSON.stringify(profile)) : null,

@@ -15,7 +15,7 @@ import {
 
 import { useLanguage } from "@/context/LanguageContext";
 
-import { getYouTubeEmbedUrl } from "@/utils/media";
+import { getVideoSource } from "@/utils/media";
 
 export default function ContentDetail({ content, settings }) {
   const { t, localize, isRTL } = useLanguage();
@@ -44,14 +44,18 @@ export default function ContentDetail({ content, settings }) {
       )}`
     : "#";
 
-  const mediaUrl = content?.link || "";
+  const mediaUrl =
+    content?.link ||
+    content?.youtubeUrl ||
+    content?.facebookUrl ||
+    "";
 
-  const isYouTube = /youtu\.?be/.test(mediaUrl);
-  const isFacebook = /facebook\.com|fb\.watch|fb\.me/.test(
-    mediaUrl
-  );
+  const videoSource = getVideoSource(mediaUrl);
 
-  const embedUrl = getYouTubeEmbedUrl(mediaUrl);
+  const embedUrl = videoSource?.isEmbed ? videoSource.src : "";
+
+  const isYouTube = videoSource?.provider === "youtube";
+  const isFacebook = videoSource?.provider === "facebook";
 
   const hasSocial =
     settings?.social?.youtube || settings?.social?.facebook;
@@ -86,14 +90,23 @@ export default function ContentDetail({ content, settings }) {
             {/* Media */}
             {embedUrl ? (
               <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white p-2 shadow-xl shadow-slate-200/60">
-                <div className="relative aspect-video overflow-hidden rounded-3xl">
-                  <iframe
-                    src={embedUrl}
-                    title={data?.title || "Content"}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    className="absolute inset-0 h-full w-full"
-                  />
+                <div className="relative aspect-video overflow-hidden rounded-3xl bg-black">
+                  {videoSource?.provider === "file" ? (
+                    <video
+                      src={embedUrl}
+                      controls
+                      playsInline
+                      className="absolute inset-0 h-full w-full"
+                    />
+                  ) : (
+                    <iframe
+                      src={embedUrl}
+                      title={data?.title || "Content"}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="absolute inset-0 h-full w-full"
+                    />
+                  )}
                 </div>
               </div>
             ) : (
@@ -198,7 +211,7 @@ export default function ContentDetail({ content, settings }) {
                       rel="noopener noreferrer"
                       className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold transition hover:bg-red-700"
                     >
-                      YouTube
+                      {t("youtube")}
                     </a>
                   )}
 
@@ -209,7 +222,7 @@ export default function ContentDetail({ content, settings }) {
                       rel="noopener noreferrer"
                       className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold transition hover:bg-blue-700"
                     >
-                      Facebook
+                      {t("facebook")}
                     </a>
                   )}
                 </div>
