@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 
 import connectDB from "@/lib/mongodb";
 import Content from "@/models/Content";
+import {
+  cleanTags,
+  sanitizePayload,
+} from "@/lib/payload";
 
 // ==============================
 // GET SINGLE CONTENT
@@ -9,9 +13,11 @@ import Content from "@/models/Content";
 
 export async function GET(request, { params }) {
   try {
+    const { id } = await params;
+
     await connectDB();
 
-    const content = await Content.findById(params.id).lean();
+    const content = await Content.findById(id).lean();
 
     if (!content) {
       return NextResponse.json(
@@ -48,18 +54,37 @@ export async function GET(request, { params }) {
 
 export async function PUT(request, { params }) {
   try {
+    const { id } = await params;
+
     await connectDB();
 
     const body = await request.json();
+    const payload = sanitizePayload(body);
+
+    if ("tags" in payload) {
+      payload.tags = cleanTags(payload.tags);
+    }
 
     const content = await Content.findByIdAndUpdate(
-      params.id,
-      body,
+      id,
+      payload,
       {
         new: true,
         runValidators: true,
       }
     );
+
+    if (!content) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Content not found.",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
 
     return NextResponse.json({
       success: true,
@@ -85,9 +110,11 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
   try {
+    const { id } = await params;
+
     await connectDB();
 
-    await Content.findByIdAndDelete(params.id);
+    await Content.findByIdAndDelete(id);
 
     return NextResponse.json({
       success: true,

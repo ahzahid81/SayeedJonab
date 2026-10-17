@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import connectDB from "@/lib/mongodb";
 import Program from "@/models/Program";
+import { sanitizePayload } from "@/lib/payload";
 
 // ==============================
 // GET SINGLE PROGRAM
@@ -9,11 +10,11 @@ import Program from "@/models/Program";
 
 export async function GET(request, { params }) {
   try {
+    const { id } = await params;
+
     await connectDB();
 
-    const program = await Program.findById(
-      params.id
-    ).lean();
+    const program = await Program.findById(id).lean();
 
     if (!program) {
       return NextResponse.json(
@@ -31,9 +32,7 @@ export async function GET(request, { params }) {
       success: true,
       data: program,
     });
-
   } catch (error) {
-
     return NextResponse.json(
       {
         success: false,
@@ -43,7 +42,6 @@ export async function GET(request, { params }) {
         status: 500,
       }
     );
-
   }
 }
 
@@ -53,29 +51,37 @@ export async function GET(request, { params }) {
 
 export async function PUT(request, { params }) {
   try {
+    const { id } = await params;
+
     await connectDB();
 
     const body = await request.json();
+    const payload = sanitizePayload(body);
 
     const updatedProgram =
-      await Program.findByIdAndUpdate(
-        params.id,
-        body,
+      await Program.findByIdAndUpdate(id, payload, {
+        new: true,
+        runValidators: true,
+      });
+
+    if (!updatedProgram) {
+      return NextResponse.json(
         {
-          new: true,
-          runValidators: true,
+          success: false,
+          message: "Program not found.",
+        },
+        {
+          status: 404,
         }
       );
+    }
 
     return NextResponse.json({
       success: true,
-      message:
-        "Program updated successfully.",
+      message: "Program updated successfully.",
       data: updatedProgram,
     });
-
   } catch (error) {
-
     return NextResponse.json(
       {
         success: false,
@@ -85,7 +91,6 @@ export async function PUT(request, { params }) {
         status: 500,
       }
     );
-
   }
 }
 
@@ -95,18 +100,17 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
   try {
+    const { id } = await params;
+
     await connectDB();
 
-    await Program.findByIdAndDelete(params.id);
+    await Program.findByIdAndDelete(id);
 
     return NextResponse.json({
       success: true,
-      message:
-        "Program deleted successfully.",
+      message: "Program deleted successfully.",
     });
-
   } catch (error) {
-
     return NextResponse.json(
       {
         success: false,
@@ -116,6 +120,5 @@ export async function DELETE(request, { params }) {
         status: 500,
       }
     );
-
   }
 }

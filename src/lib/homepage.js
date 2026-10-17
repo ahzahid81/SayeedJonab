@@ -10,7 +10,7 @@ export async function getHomepageData() {
 
     const now = new Date();
 
-    const [profile, contents, programs, settings] =
+    const [profile, contents, upcomingPrograms, settings] =
       await Promise.all([
         Profile.findOne({
           isPublished: true,
@@ -43,6 +43,23 @@ export async function getHomepageData() {
 
         WebsiteSettings.findOne().lean(),
       ]);
+
+    // If there are no upcoming programs, fall back to the
+    // most recent ones so the homepage is never empty.
+    let programs = upcomingPrograms;
+
+    if (programs.length === 0) {
+      programs = await Program.find({
+        status: "published",
+      })
+        .sort({
+          featured: -1,
+          programDate: -1,
+          createdAt: -1,
+        })
+        .limit(6)
+        .lean();
+    }
 
     return {
       profile: profile ? JSON.parse(JSON.stringify(profile)) : null,
@@ -88,7 +105,7 @@ export async function getSiteProfile() {
       isPublished: true,
       "settings.showOnHomepage": { $ne: false },
     })
-      .select("bangla english arabic")
+      .select("bangla english arabic profileImage coverImage")
       .lean();
 
     return profile

@@ -1,5 +1,30 @@
 import mongoose from "mongoose";
 
+const translationSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    shortDescription: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    description: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
 const programSchema = new mongoose.Schema(
   {
     banner: {
@@ -8,23 +33,29 @@ const programSchema = new mongoose.Schema(
     },
 
     bangla: {
-      title: String,
-      description: String,
+      type: translationSchema,
+      default: () => ({}),
     },
 
     english: {
-      title: String,
-      description: String,
+      type: translationSchema,
+      default: () => ({}),
     },
 
     arabic: {
-      title: String,
-      description: String,
+      type: translationSchema,
+      default: () => ({}),
+    },
+
+    type: {
+      type: String,
+      default: "conference",
+      trim: true,
     },
 
     programDate: {
-      type: String,
-      default: "",
+      type: Date,
+      default: null,
     },
 
     startTime: {
@@ -32,13 +63,69 @@ const programSchema = new mongoose.Schema(
       default: "",
     },
 
-    endTime: {
+    venue: {
       type: String,
       default: "",
+      trim: true,
+    },
+
+    city: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    country: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    organizer: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    googleMap: {
+      type: String,
+      default: "",
+    },
+
+    registrationUrl: {
+      type: String,
+      default: "",
+    },
+
+    facebookEventUrl: {
+      type: String,
+      default: "",
+    },
+
+    youtubeLiveUrl: {
+      type: String,
+      default: "",
+    },
+
+    featured: {
+      type: Boolean,
+      default: false,
+    },
+
+    status: {
+      type: String,
+      enum: [
+        "published",
+        "draft",
+        "completed",
+        "cancelled",
+      ],
+      default: "published",
     },
   },
   {
     timestamps: true,
+    minimize: false,
   }
 );
 

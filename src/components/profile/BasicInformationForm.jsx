@@ -22,18 +22,21 @@ const initialData = {
 
   bangla: {
     name: "",
+    title: "",
     shortBio: "",
     description: "",
   },
 
   english: {
     name: "",
+    title: "",
     shortBio: "",
     description: "",
   },
 
   arabic: {
     name: "",
+    title: "",
     shortBio: "",
     description: "",
   },
@@ -54,10 +57,6 @@ export default function BasicInformationForm() {
   const [messageType, setMessageType] =
     useState("success");
 
-  useEffect(() => {
-    loadProfile();
-  }, []);
-
   async function loadProfile() {
     setLoading(true);
 
@@ -67,11 +66,30 @@ export default function BasicInformationForm() {
       setFormData({
         ...initialData,
         ...result.data,
+
+        bangla: {
+          ...initialData.bangla,
+          ...result.data.bangla,
+        },
+
+        english: {
+          ...initialData.english,
+          ...result.data.english,
+        },
+
+        arabic: {
+          ...initialData.arabic,
+          ...result.data.arabic,
+        },
       });
     }
 
     setLoading(false);
   }
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
 
   function handleLanguageChange(field, value) {
     setFormData((prev) => ({
@@ -157,6 +175,19 @@ export default function BasicInformationForm() {
         onChange={(e) =>
           handleLanguageChange(
             "name",
+            e.target.value
+          )
+        }
+      />
+
+      <InputField
+        label="Title / Designation"
+        name="title"
+        placeholder="Da'ee • Khateeb • Muhaddith"
+        value={formData[activeLanguage].title}
+        onChange={(e) =>
+          handleLanguageChange(
+            "title",
             e.target.value
           )
         }

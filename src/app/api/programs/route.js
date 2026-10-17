@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import connectDB from "@/lib/mongodb";
 import Program from "@/models/Program";
+import { sanitizePayload } from "@/lib/payload";
 
 // ==========================
 // GET ALL PROGRAMS
@@ -44,8 +45,9 @@ export async function POST(request) {
 
     const body = await request.json();
 
-    const program =
-      await Program.create(body);
+    const program = await Program.create(
+      sanitizePayload(body)
+    );
 
     return NextResponse.json({
       success: true,

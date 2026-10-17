@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import connectDB from "@/lib/mongodb";
 import Biography from "@/models/Profile";
+import { sanitizePayload } from "@/lib/payload";
 
 // ==============================
 // GET Biography
@@ -37,30 +38,34 @@ export async function POST(request) {
     await connectDB();
 
     const body = await request.json();
+    const payload = sanitizePayload(body);
 
     const biography = await Biography.findOne();
 
     if (biography) {
-      await Biography.findByIdAndUpdate(
-        biography._id,
-        body,
-        {
-          new: true,
-          runValidators: true,
-        }
-      );
+      const updated =
+        await Biography.findByIdAndUpdate(
+          biography._id,
+          { $set: payload },
+          {
+            new: true,
+            runValidators: true,
+          }
+        );
 
       return NextResponse.json({
         success: true,
         message: "Biography Updated Successfully",
+        data: updated,
       });
     }
 
-    await Biography.create(body);
+    const created = await Biography.create(payload);
 
     return NextResponse.json({
       success: true,
       message: "Biography Created Successfully",
+      data: created,
     });
 
   } catch (error) {

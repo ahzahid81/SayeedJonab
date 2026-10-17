@@ -2,8 +2,6 @@ import { notFound } from "next/navigation";
 
 import connectDB from "@/lib/mongodb";
 import Program from "@/models/Program";
-import Profile from "@/models/Profile";
-import WebsiteSettings from "@/models/WebsiteSettings";
 
 import ProgramDetail from "@/components/program/ProgramDetail";
 
@@ -18,23 +16,8 @@ async function getProgramData(id) {
 
     if (!program) return null;
 
-    const [profile, settings] = await Promise.all([
-      Profile.findOne({
-        isPublished: true,
-      })
-        .select("bangla whatsapp")
-        .lean(),
-      WebsiteSettings.findOne().lean(),
-    ]);
-
     return {
       program: JSON.parse(JSON.stringify(program)),
-      profile: profile
-        ? JSON.parse(JSON.stringify(profile))
-        : null,
-      settings: settings
-        ? JSON.parse(JSON.stringify(settings))
-        : null,
     };
   } catch (error) {
     console.error("Program Detail Error:", error);
@@ -63,9 +46,9 @@ export async function generateMetadata({ params }) {
   return {
     title,
     description:
-      program.bangla?.shortDescription ||
-      program.english?.shortDescription ||
-      program.arabic?.shortDescription ||
+      program.bangla?.description ||
+      program.english?.description ||
+      program.arabic?.description ||
       undefined,
     openGraph: {
       title,
@@ -85,10 +68,6 @@ export default async function ProgramDetailPage({
   if (!data) notFound();
 
   return (
-    <ProgramDetail
-      program={data.program}
-      profile={data.profile}
-      settings={data.settings}
-    />
+    <ProgramDetail program={data.program} />
   );
 }

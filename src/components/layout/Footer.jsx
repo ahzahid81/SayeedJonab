@@ -4,14 +4,12 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { FaFacebookF, FaTelegramPlane, FaYoutube } from "react-icons/fa";
 import { useLanguage } from "@/context/LanguageContext";
 
-export default function Footer({ settings, profile }) {
+export default function Footer({ settings }) {
   const year = new Date().getFullYear();
-  const { t, localize } = useLanguage();
+  const { t } = useLanguage();
   const siteName = t(settings?.websiteName);
   const address = t(settings?.address);
   const copyright = t(settings?.footerCopyright);
-  const profileText = localize(profile);
-  const shortBio = profileText?.shortBio || "";
   const quickLinks = [
     {
       key: "home",
@@ -60,15 +58,21 @@ export default function Footer({ settings, profile }) {
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="grid gap-10 md:grid-cols-4">
           <div>
-            <h2 className="mb-4 text-2xl font-bold">
-              {siteName}
-            </h2>
+            <div className="mb-4 flex items-center gap-3">
+              {settings?.logo && (
+                <span className="flex h-14 shrink-0 items-center justify-center rounded-2xl bg-white px-2.5 shadow-lg">
+                  <img
+                    src={settings.logo}
+                    alt={siteName}
+                    className="h-9 w-auto max-w-[130px] object-contain"
+                  />
+                </span>
+              )}
 
-            {shortBio && (
-              <p className="mt-2 line-clamp-4 text-sm leading-7 text-emerald-100/80">
-                {shortBio}
-              </p>
-            )}
+              <h2 className="text-2xl font-bold">
+                {siteName}
+              </h2>
+            </div>
           </div>
 
           <div>

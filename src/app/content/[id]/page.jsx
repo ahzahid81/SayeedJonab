@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 
 import connectDB from "@/lib/mongodb";
 import Content from "@/models/Content";
-import Profile from "@/models/Profile";
 import WebsiteSettings from "@/models/WebsiteSettings";
 
 import ContentDetail from "@/components/content/ContentDetail";
@@ -18,20 +17,10 @@ async function getContentData(id) {
 
     if (!content) return null;
 
-    const [profile, settings] = await Promise.all([
-      Profile.findOne({
-        isPublished: true,
-      })
-        .select("bangla english arabic")
-        .lean(),
-      WebsiteSettings.findOne().lean(),
-    ]);
+    const settings = await WebsiteSettings.findOne().lean();
 
     return {
       content: JSON.parse(JSON.stringify(content)),
-      profile: profile
-        ? JSON.parse(JSON.stringify(profile))
-        : null,
       settings: settings
         ? JSON.parse(JSON.stringify(settings))
         : null,
@@ -62,11 +51,6 @@ export async function generateMetadata({ params }) {
 
   return {
     title,
-    description:
-      content.bangla?.description ||
-      content.english?.description ||
-      content.arabic?.description ||
-      undefined,
     openGraph: {
       title,
       images: content.thumbnail
@@ -87,7 +71,6 @@ export default async function ContentDetailPage({
   return (
     <ContentDetail
       content={data.content}
-      profile={data.profile}
       settings={data.settings}
     />
   );

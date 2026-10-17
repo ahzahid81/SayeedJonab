@@ -35,16 +35,49 @@ const defaultData = {
   programDate: "",
 
   startTime: "",
-
-  endTime: "",
 };
+
+function toDateInput(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toISOString().slice(0, 10);
+}
+
+function buildInitialData(initialData) {
+  if (!initialData) return defaultData;
+
+  return {
+    ...initialData,
+
+    bangla: {
+      ...defaultData.bangla,
+      ...initialData.bangla,
+    },
+
+    english: {
+      ...defaultData.english,
+      ...initialData.english,
+    },
+
+    arabic: {
+      ...defaultData.arabic,
+      ...initialData.arabic,
+    },
+
+    programDate: toDateInput(initialData.programDate),
+  };
+}
 
 export default function ProgramForm({
   initialData = null,
   isEdit = false,
 }) {
-  const [formData, setFormData] = useState(
-    initialData || defaultData
+  const [formData, setFormData] = useState(() =>
+    buildInitialData(initialData)
   );
 
   const [activeLanguage, setActiveLanguage] =
@@ -109,74 +142,41 @@ export default function ProgramForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-8"
-    >
+    <form onSubmit={handleSubmit} className="space-y-8">
       <LanguageTabs
         activeLanguage={activeLanguage}
         setActiveLanguage={setActiveLanguage}
       />
 
-      <Alert
-        type={messageType}
-        message={message}
-      />
+      <Alert type={messageType} message={message} />
 
       <ImageUploader
         label="Program Banner"
         folder="programs"
         value={formData.banner}
-        onChange={(value) =>
-          handleChange("banner", value)
-        }
+        onChange={(value) => handleChange("banner", value)}
       />
-
-
 
       <InputField
         label="Title"
         name="title"
+        required
         value={formData[activeLanguage].title}
         onChange={(e) =>
-          handleLanguageChange(
-            "title",
-            e.target.value
-          )
-        }
-      />
-
-      <TextareaField
-        label="Description (Optional)"
-        name="description"
-        rows={6}
-        value={
-          formData[activeLanguage].description
-        }
-        onChange={(e) =>
-          handleLanguageChange(
-            "description",
-            e.target.value
-          )
+          handleLanguageChange("title", e.target.value)
         }
       />
 
       <div className="grid gap-6 md:grid-cols-2">
-
         <InputField
           label="Program Date"
           type="date"
           name="programDate"
           value={formData.programDate}
           onChange={(e) =>
-            handleChange(
-              "programDate",
-              e.target.value
-            )
+            handleChange("programDate", e.target.value)
           }
         />
-
-
 
         <InputField
           label="Start Time"
@@ -184,153 +184,22 @@ export default function ProgramForm({
           name="startTime"
           value={formData.startTime}
           onChange={(e) =>
-            handleChange(
-              "startTime",
-              e.target.value
-            )
-          }
-        />
-
-        <InputField
-          label="End Time"
-          type="time"
-          name="endTime"
-          value={formData.endTime}
-          onChange={(e) =>
-            handleChange(
-              "endTime",
-              e.target.value
-            )
+            handleChange("startTime", e.target.value)
           }
         />
       </div>
 
-
-
-      </div>
-
-      <InputField
-        label="Venue"
-        name="venue"
-        value={formData.venue}
+      <TextareaField
+        label="Description (Optional)"
+        name="description"
+        rows={6}
+        value={formData[activeLanguage].description}
         onChange={(e) =>
-          handleChange(
-            "venue",
-            e.target.value
-          )
+          handleLanguageChange("description", e.target.value)
         }
       />
 
-      <InputField
-        label="Google Map URL"
-        name="googleMap"
-        value={formData.googleMap}
-        onChange={(e) =>
-          handleChange(
-            "googleMap",
-            e.target.value
-          )
-        }
-      />
-
-      <InputField
-        label="Registration URL"
-        name="registrationUrl"
-        value={formData.registrationUrl}
-        onChange={(e) =>
-          handleChange(
-            "registrationUrl",
-            e.target.value
-          )
-        }
-      />
-
-      <InputField
-        label="Facebook Event URL"
-        name="facebookEventUrl"
-        value={formData.facebookEventUrl}
-        onChange={(e) =>
-          handleChange(
-            "facebookEventUrl",
-            e.target.value
-          )
-        }
-      />
-
-      <InputField
-        label="YouTube Live URL"
-        name="youtubeLiveUrl"
-        value={formData.youtubeLiveUrl}
-        onChange={(e) =>
-          handleChange(
-            "youtubeLiveUrl",
-            e.target.value
-          )
-        }
-      />
-
-      <div className="grid gap-6 md:grid-cols-2">
-
-        <div>
-          <label className="mb-2 block font-semibold">
-            Status
-          </label>
-
-          <select
-            value={formData.status}
-            onChange={(e) =>
-              handleChange(
-                "status",
-                e.target.value
-              )
-            }
-            className="w-full rounded-lg border border-gray-300 p-3"
-          >
-            <option value="draft">
-              Draft
-            </option>
-
-            <option value="published">
-              Published
-            </option>
-
-            <option value="completed">
-              Completed
-            </option>
-
-            <option value="cancelled">
-              Cancelled
-            </option>
-          </select>
-        </div>
-
-        <div className="flex items-center pt-8">
-
-          <label className="flex items-center gap-3">
-
-            <input
-              type="checkbox"
-              checked={formData.featured}
-              onChange={(e) =>
-                handleChange(
-                  "featured",
-                  e.target.checked
-                )
-              }
-            />
-
-            Featured Program
-
-          </label>
-
-        </div>
-
-      </div>
-
-      <Button
-        type="submit"
-        disabled={saving}
-      >
+      <Button type="submit" disabled={saving}>
         {saving
           ? "Saving..."
           : isEdit

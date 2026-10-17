@@ -4,6 +4,8 @@ import {
   hashSecret,
   isAuthEnabled,
 } from "@/lib/auth";
+import connectDB from "@/lib/mongodb";
+import Admin from "@/models/Admin";
 
 export async function POST(request) {
   try {
@@ -26,6 +28,18 @@ export async function POST(request) {
       body.password || ""
     );
 
+    const submittedEmail = String(
+      body.email || ""
+    )
+      .trim()
+      .toLowerCase();
+
+    const expectedEmail = String(
+      process.env.ADMIN_EMAIL || ""
+    )
+      .trim()
+      .toLowerCase();
+
     const expected = await hashSecret(
       process.env.ADMIN_PASSWORD
     );
@@ -34,11 +48,42 @@ export async function POST(request) {
       submitted
     );
 
-    if (submittedHash !== expected) {
+    const emailMatchesEnv =
+      !expectedEmail || submittedEmail === expectedEmail;
+
+    let isValid = false;
+
+    if (
+      emailMatchesEnv &&
+      submittedHash === expected
+    ) {
+      isValid = true;
+    }
+
+    if (!isValid) {
+      try {
+        await connectDB();
+        const dbAdmin = await Admin.findOne({
+          email: submittedEmail,
+          isActive: true,
+        });
+
+        if (dbAdmin && dbAdmin.passwordHash === submittedHash) {
+          isValid = true;
+          await Admin.findByIdAndUpdate(dbAdmin._id, {
+            lastLoginAt: new Date(),
+          });
+        }
+      } catch (err) {
+        // Ignore DB check errors
+      }
+    }
+
+    if (!isValid) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid password.",
+          message: "Invalid email or password.",
         },
         {
           status: 401,

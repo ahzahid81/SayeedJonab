@@ -40,6 +40,11 @@ const menus = [
     href: "/admin/settings",
     icon: Settings,
   },
+  {
+    name: "Admins",
+    href: "/admin/admins",
+    icon: UserRound,
+  },
 ];
 
 export default function AdminLayout({ children }) {

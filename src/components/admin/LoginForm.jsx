@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { FileText, Lock, LogIn } from "lucide-react";
+import { FileText, Lock, LogIn, Mail } from "lucide-react";
 
 import Button from "@/components/common/Button";
 
@@ -11,6 +11,8 @@ export default function LoginForm() {
   const router = useRouter();
 
   const [password, setPassword] = useState("");
+
+  const [email, setEmail] = useState("");
 
   const [loading, setLoading] = useState(false);
 
@@ -29,7 +31,7 @@ export default function LoginForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email, password }),
       });
 
       const result = await response.json();
@@ -75,6 +77,36 @@ export default function LoginForm() {
             onSubmit={handleSubmit}
             className="mt-8 space-y-5"
           >
+            <div className="space-y-2">
+              <label
+                htmlFor="email"
+                className="block text-sm font-semibold text-emerald-50"
+              >
+                Email
+              </label>
+
+              <div className="relative">
+                <Mail
+                  size={18}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-emerald-200/70"
+                />
+
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) =>
+                    setEmail(e.target.value)
+                  }
+                  autoComplete="username"
+                  placeholder="Enter admin email"
+                  className="w-full rounded-xl border border-white/20 bg-white/10 py-3.5 pl-12 pr-4 font-medium text-white outline-none transition placeholder:text-emerald-100/50 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/30"
+                />
+              </div>
+            </div>
+
             <div className="space-y-2">
               <label
                 htmlFor="password"

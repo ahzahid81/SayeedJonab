@@ -48,11 +48,13 @@ export default function Navbar({ settings }) {
         {/* Logo */}
         <Link href="/" className="group flex items-center gap-3">
           {settings?.logo ? (
-            <img
-              src={settings.logo}
-              alt={siteName}
-              className="h-12 w-12 rounded-2xl object-cover shadow-lg shadow-emerald-900/20 ring-1 ring-emerald-900/10 transition group-hover:-translate-y-0.5"
-            />
+            <span className="flex h-14 shrink-0 items-center justify-center rounded-2xl bg-white px-2.5 shadow-sm ring-1 ring-emerald-900/10 transition group-hover:-translate-y-0.5">
+              <img
+                src={settings.logo}
+                alt={siteName}
+                className="h-9 w-auto max-w-[130px] object-contain"
+              />
+            </span>
           ) : (
             <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-700 via-teal-700 to-emerald-950 text-lg font-black text-white shadow-lg shadow-emerald-900/20 ring-1 ring-white/70 transition group-hover:-translate-y-0.5">
               <span className="absolute inset-1 rounded-xl border border-white/15" />

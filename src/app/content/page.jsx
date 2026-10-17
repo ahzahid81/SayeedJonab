@@ -27,8 +27,7 @@ async function getContents() {
 
 export const metadata = {
   title: "Content",
-  description:
-    "Browse khutbahs, lectures, dars, series and interviews.",
+  description: "Browse khutbahs, lectures and dars.",
 };
 
 export default async function ContentPage() {

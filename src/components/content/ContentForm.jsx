@@ -6,7 +6,6 @@ import Alert from "@/components/common/Alert";
 import Button from "@/components/common/Button";
 import ImageUploader from "@/components/common/ImageUploader";
 import InputField from "@/components/common/InputField";
-import TextareaField from "@/components/common/TextareaField";
 import LanguageTabs from "@/components/profile/LanguageTabs";
 
 import {
@@ -29,28 +28,39 @@ const defaultData = {
     title: "",
   },
 
-  youtubeUrl: "",
-
-  facebookUrl: "",
-
-  audioUrl: "",
-
-  pdfUrl: "",
-
   link: "",
 };
+
+function buildInitialData(initialData) {
+  if (!initialData) return defaultData;
+
+  return {
+    ...initialData,
+
+    bangla: {
+      ...defaultData.bangla,
+      ...initialData.bangla,
+    },
+
+    english: {
+      ...defaultData.english,
+      ...initialData.english,
+    },
+
+    arabic: {
+      ...defaultData.arabic,
+      ...initialData.arabic,
+    },
+  };
+}
 
 export default function ContentForm({
   initialData = null,
   isEdit = false,
 }) {
-  const [formData, setFormData] = useState(() => {
-    if (!initialData) return defaultData;
-
-    return {
-      ...initialData,
-    };
-  });
+  const [formData, setFormData] = useState(() =>
+    buildInitialData(initialData)
+  );
 
   const [activeLanguage, setActiveLanguage] =
     useState("bangla");
@@ -87,21 +97,15 @@ export default function ContentForm({
 
     setMessage("");
 
-    const payload = {
-      ...formData,
-
-      link: formData.link || formData.youtubeUrl || formData.facebookUrl || formData.audioUrl || formData.pdfUrl || "",
-    };
-
     let result;
 
     if (isEdit) {
       result = await updateContent(
-        payload._id,
-        payload
+        formData._id,
+        formData
       );
     } else {
-      result = await createContent(payload);
+      result = await createContent(formData);
     }
 
     if (result.success) {
@@ -122,65 +126,41 @@ export default function ContentForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-8"
-    >
+    <form onSubmit={handleSubmit} className="space-y-8">
       <LanguageTabs
         activeLanguage={activeLanguage}
         setActiveLanguage={setActiveLanguage}
       />
 
-      <Alert
-        type={messageType}
-        message={message}
-      />
-
-      {/* Thumbnail */}
+      <Alert type={messageType} message={message} />
 
       <ImageUploader
         label="Thumbnail"
         folder="content"
         value={formData.thumbnail}
-        onChange={(value) =>
-          handleChange("thumbnail", value)
-        }
+        onChange={(value) => handleChange("thumbnail", value)}
       />
-
-      {/* Title */}
 
       <InputField
         label="Title"
         name="title"
+        required
         value={formData[activeLanguage].title}
         onChange={(e) =>
-          handleLanguageChange(
-            "title",
-            e.target.value
-          )
+          handleLanguageChange("title", e.target.value)
         }
       />
 
-      {/* Link - can be Facebook, YouTube, or other */}
-
       <InputField
-        label="Link (Facebook / YouTube / Others)"
+        label="Link (YouTube / Facebook / Others)"
         name="link"
         value={formData.link || ""}
         onChange={(e) =>
-          handleChange(
-            "link",
-            e.target.value
-          )
+          handleChange("link", e.target.value)
         }
       />
 
-
-
-      <Button
-        type="submit"
-        disabled={saving}
-      >
+      <Button type="submit" disabled={saving}>
         {saving
           ? "Saving..."
           : isEdit

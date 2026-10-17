@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 
 import connectDB from "@/lib/mongodb";
 import Content from "@/models/Content";
+import {
+  cleanTags,
+  sanitizePayload,
+} from "@/lib/payload";
 
 // ==============================
 // GET ALL CONTENT
@@ -45,8 +49,11 @@ export async function POST(request) {
     await connectDB();
 
     const body = await request.json();
+    const payload = sanitizePayload(body);
 
-    const content = await Content.create(body);
+    payload.tags = cleanTags(payload.tags);
+
+    const content = await Content.create(payload);
 
     return NextResponse.json({
       success: true,

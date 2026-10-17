@@ -34,20 +34,7 @@ export default function InputField({
         disabled={disabled}
         placeholder={placeholder}
         onChange={onChange}
-        className="
-          w-full
-          rounded-lg
-          border
-          border-gray-300
-          px-4
-          py-3
-          outline-none
-          transition
-          focus:border-green-700
-          focus:ring-2
-          focus:ring-green-200
-          disabled:bg-gray-100
-        "
+        className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-200 disabled:bg-gray-100"
       />
 
     </div>

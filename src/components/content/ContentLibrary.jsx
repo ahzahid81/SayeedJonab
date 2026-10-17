@@ -7,82 +7,34 @@ import Image from "next/image";
 import {
   ArrowRight,
   BookOpen,
-  FileText,
   PlayCircle,
   Search,
-  Video,
 } from "lucide-react";
 
 import { useLanguage } from "@/context/LanguageContext";
 
-import { formatDate, getLocaleTag } from "@/utils/media";
-
-const TYPE_STYLES = {
-  khutbah: {
-    icon: BookOpen,
-    color: "from-emerald-900 via-emerald-700 to-teal-600",
-  },
-  lecture: {
-    icon: Video,
-    color: "from-sky-900 via-sky-700 to-cyan-500",
-  },
-  dars: {
-    icon: PlayCircle,
-    color: "from-amber-900 via-orange-700 to-yellow-500",
-  },
-};
-
-function getTypeStyle(type = "") {
-  return (
-    TYPE_STYLES[type.toLowerCase()] || {
-      icon: FileText,
-      color: "from-slate-900 via-slate-700 to-slate-500",
-    }
-  );
-}
-
-const CONTENT_TYPES = [
-  "khutbah",
-  "lecture",
-  "dars",
-  "series",
-  "interview",
-  "short-video",
-];
-
-export default function ContentLibrary({
-  contents = [],
-}) {
-  const { t, language, isRTL } = useLanguage();
+export default function ContentLibrary({ contents = [] }) {
+  const { t, localize, isRTL } = useLanguage();
   const [search, setSearch] = useState("");
-  const [type, setType] = useState("");
-
-  const locale = getLocaleTag(language);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
 
+    if (!query) return contents;
+
     return contents.filter((item) => {
-      const matchesType = !type || item.type === type;
-
-      if (!query) return matchesType;
-
       const haystack = [
         item.bangla?.title,
         item.english?.title,
         item.arabic?.title,
-        item.speaker,
-        item.mosque,
-        item.city,
-        ...(Array.isArray(item.tags) ? item.tags : []),
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
 
-      return matchesType && haystack.includes(query);
+      return haystack.includes(query);
     });
-  }, [contents, search, type]);
+  }, [contents, search]);
 
   return (
     <section
@@ -91,6 +43,7 @@ export default function ContentLibrary({
     >
       <div className="mx-auto max-w-7xl px-6">
         {/* Header */}
+
         <div
           className={`flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between ${
             isRTL ? "lg:flex-row-reverse" : ""
@@ -119,6 +72,7 @@ export default function ContentLibrary({
               size={18}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
             />
+
             <input
               type="search"
               value={search}
@@ -129,46 +83,19 @@ export default function ContentLibrary({
           </div>
         </div>
 
-        {/* Type filters */}
-        <div className="mt-8 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setType("")}
-            className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${
-              !type
-                ? "bg-emerald-800 text-white shadow-md shadow-emerald-900/15"
-                : "border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-800"
-            }`}
-          >
-            {t("allTypes")}
-          </button>
-
-          {CONTENT_TYPES.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setType(item)}
-              className={`rounded-full px-5 py-2.5 text-sm font-bold capitalize transition ${
-                type === item
-                  ? "bg-emerald-800 text-white shadow-md shadow-emerald-900/15"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-800"
-              }`}
-            >
-              {t(item)}
-            </button>
-          ))}
-        </div>
-
         {/* Grid */}
+
         {filtered.length === 0 ? (
           <div className="mt-12 rounded-[32px] border border-dashed border-emerald-300 bg-white py-24 text-center shadow-sm">
             <BookOpen
               size={70}
               className="mx-auto text-emerald-600"
             />
+
             <h3 className="mt-6 text-2xl font-bold text-slate-900">
               {t("noData")}
             </h3>
+
             <p className="mx-auto mt-3 max-w-lg text-gray-500">
               {t("filteredNoResults")}
             </p>
@@ -176,15 +103,7 @@ export default function ContentLibrary({
         ) : (
           <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
             {filtered.map((item) => {
-              const content =
-                item[language] ||
-                item.bangla ||
-                item.english ||
-                item.arabic ||
-                {};
-
-              const typeStyle = getTypeStyle(item.type);
-              const Icon = typeStyle.icon;
+              const content = localize(item);
 
               return (
                 <Link
@@ -192,38 +111,34 @@ export default function ContentLibrary({
                   href={`/content/${item._id}`}
                   className="group overflow-hidden rounded-[32px] bg-white shadow-lg shadow-gray-200/60 transition duration-500 hover:-translate-y-3 hover:shadow-2xl"
                 >
-                  <div className="relative h-64 overflow-hidden">
+                  <div className="relative aspect-video overflow-hidden bg-slate-100">
                     {item.thumbnail?.trim() ? (
                       <Image
                         src={item.thumbnail}
                         alt={content?.title || "Content"}
                         fill
-                        className="object-cover transition duration-700 group-hover:scale-110"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                        className="object-cover transition duration-700 group-hover:scale-105"
                       />
                     ) : (
-                      <div
-                        className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${typeStyle.color}`}
-                      >
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,.18),transparent_45%)]" />
-                        <Icon
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600">
+                        <PlayCircle
                           size={68}
                           strokeWidth={1.4}
-                          className="relative text-white"
+                          className="text-white"
                         />
                       </div>
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-
-                    <span className="absolute left-6 top-6 rounded-full bg-yellow-400 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-900">
-                      {t(item.type)}
-                    </span>
-
-                    {item.featured && (
-                      <span className="absolute right-6 top-6 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-emerald-800 shadow-sm backdrop-blur">
-                        {t("featured")}
-                      </span>
-                    )}
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 transition duration-500 group-hover:opacity-100">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-950/40 backdrop-blur-sm">
+                        <PlayCircle
+                          size={40}
+                          className="text-white"
+                          fill="white"
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   <div
@@ -235,17 +150,11 @@ export default function ContentLibrary({
                       {content?.title || t("content")}
                     </h3>
 
-                    <p className="mt-4 line-clamp-3 text-[15px] leading-7 text-slate-600">
-                      {content?.description || t("clickToWatch")}
-                    </p>
-
                     <div className="mt-8 flex items-center justify-between border-t pt-5">
-                      <div className="flex items-center gap-3 text-sm font-semibold text-emerald-700">
-                        {item.publishDate && (
-                          <span>
-                            {formatDate(item.publishDate, locale)}
-                          </span>
-                        )}
+                      <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                        <PlayCircle size={18} />
+
+                        {t("watchNow")}
                       </div>
 
                       <ArrowRight

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import connectDB from "@/lib/mongodb";
 import WebsiteSettings from "@/models/WebsiteSettings";
+import { sanitizePayload } from "@/lib/payload";
 
 // =====================================
 // GET WEBSITE SETTINGS
@@ -39,6 +40,7 @@ export async function POST(request) {
     await connectDB();
 
     const body = await request.json();
+    const payload = sanitizePayload(body);
 
     const settings =
       await WebsiteSettings.findOne();
@@ -47,7 +49,7 @@ export async function POST(request) {
       const updated =
         await WebsiteSettings.findByIdAndUpdate(
           settings._id,
-          body,
+          { $set: payload },
           {
             new: true,
             runValidators: true,
@@ -63,7 +65,7 @@ export async function POST(request) {
     }
 
     const created =
-      await WebsiteSettings.create(body);
+      await WebsiteSettings.create(payload);
 
     return NextResponse.json({
       success: true,

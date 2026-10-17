@@ -466,6 +466,24 @@ export const ui = {
         ar: "تحميل PDF",
     },
 
+    youtube: {
+        en: "YouTube",
+        bn: "ইউটিউব",
+        ar: "يوتيوب",
+    },
+
+    facebook: {
+        en: "Facebook",
+        bn: "ফেসবুক",
+        ar: "فيسبوك",
+    },
+
+    telegram: {
+        en: "Telegram",
+        bn: "টেলিগ্রাম",
+        ar: "تيليجرام",
+    },
+
     watchOnYoutube: {
         en: "Watch on YouTube",
         bn: "ইউটিউবে দেখুন",
@@ -626,5 +644,29 @@ export const ui = {
         en: "Copied!",
         bn: "কপি হয়েছে!",
         ar: "تم النسخ!",
+    },
+
+    biography: {
+        en: "Biography",
+        bn: "জীবনী",
+        ar: "السيرة الذاتية",
+    },
+
+    responsibilities: {
+        en: "Responsibilities",
+        bn: "দায়িত্বসমূহ",
+        ar: "المسؤوليات",
+    },
+
+    aboutPageDescription: {
+        en: "Educational journey, dawah activities and contributions.",
+        bn: "শিক্ষাজীবন, দাওয়াতি কার্যক্রম ও অবদান।",
+        ar: "المسيرة العلمية والأنشطة الدعوية والإسهامات.",
+    },
+
+    fullBiographyComingSoon: {
+        en: "Full biography will be available soon.",
+        bn: "সম্পূর্ণ জীবনী শীঘ্রই প্রকাশ করা হবে।",
+        ar: "ستتوفر السيرة الذاتية الكاملة قريباً.",
     },
 };

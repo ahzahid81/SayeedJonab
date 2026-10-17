@@ -2,12 +2,12 @@ import HeroSection from "@/components/home/HeroSection";
 import AboutSection from "@/components/home/AboutSection";
 import LatestContentSection from "@/components/home/LatestContentSection";
 import ProgramsSection from "@/components/home/ProgramsSection";
-import ContactSection from "@/components/home/ContactSection";
 
 import { getHomepageData } from "@/lib/homepage";
 
 export const metadata = {
-  title: "Home",
+  description:
+    "Official website of Sayeed Bin Nuruzzaman Al Madani. Khutbahs, lectures, dars, programs and Islamic resources.",
 };
 
 export default async function HomePage() {
@@ -22,8 +22,6 @@ export default async function HomePage() {
     <>
       <HeroSection
         profile={profile}
-        contents={contents}
-        programs={programs}
         settings={settings}
       />
 
@@ -35,11 +33,6 @@ export default async function HomePage() {
 
       <ProgramsSection
         programs={programs}
-      />
-
-      <ContactSection
-        profile={profile}
-        settings={settings}
       />
     </>
   );

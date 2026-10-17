@@ -5,7 +5,7 @@ import Footer from "@/components/layout/Footer";
 
 import AppProvider from "@/providers/AppProvider";
 
-import { getSiteSettings, getSiteProfile } from "@/lib/homepage";
+import { getSiteSettings } from "@/lib/homepage";
 
 import {
   inter,
@@ -13,39 +13,63 @@ import {
   cairo,
 } from "@/lib/fonts";
 
-export const metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ||
-      "http://localhost:3000"
-  ),
-  title: {
-    default: "Sayeed Bin Nuruzzaman Al Madani",
-    template: "%s | Sayeed Bin Nuruzzaman Al Madani",
-  },
-  description:
-    "Official website of Sayeed Bin Nuruzzaman Al Madani. Khutbahs, lectures, dars, programs and Islamic resources.",
-  keywords: [
-    "Sayeed Bin Nuruzzaman Al Madani",
-    "Islamic Scholar",
-    "Khutbah",
-    "Lecture",
-    "Dars",
-    "Islamic Programs",
-  ],
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: "Sayeed Bin Nuruzzaman Al Madani",
-  },
-};
+const FALLBACK_NAME = "Sayeed Bin Nuruzzaman Al Madani";
+
+const SITE_DESCRIPTION =
+  "Official website of Sayeed Bin Nuruzzaman Al Madani. Khutbahs, lectures, dars, programs and Islamic resources.";
+
+export async function generateMetadata() {
+  const settings = await getSiteSettings();
+
+  const siteName =
+    settings?.websiteName?.english ||
+    settings?.websiteName?.bangla ||
+    FALLBACK_NAME;
+
+  const icon = settings?.favicon || settings?.logo || "";
+
+  return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_APP_URL ||
+        "http://localhost:3000"
+    ),
+    title: {
+      default: siteName,
+      template: `%s | ${siteName}`,
+    },
+    description: SITE_DESCRIPTION,
+    keywords: [
+      "Sayeed Bin Nuruzzaman Al Madani",
+      "Islamic Scholar",
+      "Khutbah",
+      "Lecture",
+      "Dars",
+      "Islamic Programs",
+    ],
+    icons: icon
+      ? {
+          icon: [{ url: icon }],
+          shortcut: [{ url: icon }],
+          apple: [{ url: icon }],
+        }
+      : undefined,
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      siteName,
+      title: siteName,
+      description: SITE_DESCRIPTION,
+      images: settings?.logo
+        ? [{ url: settings.logo }]
+        : undefined,
+    },
+  };
+}
 
 export default async function RootLayout({
   children,
 }) {
-  const [settings, profile] = await Promise.all([
-    getSiteSettings(),
-    getSiteProfile(),
-  ]);
+  const settings = await getSiteSettings();
 
   return (
     <html
@@ -53,14 +77,6 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${hind.variable} ${cairo.variable}`}
     >
-      <head>
-        {settings?.favicon && (
-          <link
-            rel="icon"
-            href={settings.favicon}
-          />
-        )}
-      </head>
       <body
         className="bg-white text-gray-800"
         suppressHydrationWarning
@@ -70,7 +86,7 @@ export default async function RootLayout({
 
           <main>{children}</main>
 
-          <Footer settings={settings} profile={profile} />
+          <Footer settings={settings} />
         </AppProvider>
       </body>
     </html>
