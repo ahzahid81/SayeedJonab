@@ -1,64 +1,50 @@
 import { NextResponse } from "next/server";
-import {
-  AUTH_COOKIE,
-  hashSecret,
-  isAuthEnabled,
-} from "./lib/auth";
+
+import { AUTH_COOKIE, verifySessionToken } from "./lib/auth";
 
 const LOGIN_PATH = "/login";
 
 export async function proxy(request) {
-  if (!isAuthEnabled()) {
-    return NextResponse.next();
-  }
-
   const { pathname } = request.nextUrl;
-
-  const token = await hashSecret(
-    process.env.ADMIN_PASSWORD
-  );
 
   const cookie = request.cookies.get(AUTH_COOKIE)?.value;
 
-  const isAuthenticated = cookie === token;
+  const session = await verifySessionToken(cookie);
 
-  const isApi = pathname.startsWith("/api/");
-
-  if (isAuthenticated) {
+  if (session) {
     if (pathname === LOGIN_PATH) {
-      return NextResponse.redirect(
-        new URL("/admin", request.url)
-      );
+      return NextResponse.redirect(new URL("/admin", request.url));
     }
 
     return NextResponse.next();
   }
 
+  // Allow the login page itself through.
   if (pathname === LOGIN_PATH) {
     return NextResponse.next();
   }
 
-  if (isApi) {
+  // Unauthenticated API requests get a JSON 401.
+  if (pathname.startsWith("/api/")) {
     return NextResponse.json(
       {
         success: false,
         message: "Unauthorized. Please sign in.",
       },
-      {
-        status: 401,
-      }
+      { status: 401 }
     );
   }
 
-  return NextResponse.redirect(
-    new URL(LOGIN_PATH, request.url)
-  );
+  return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
 }
 
 export const config = {
   matcher: [
     "/admin/:path*",
     "/login",
+
+    "/api/admins",
+    "/api/admins/:path*",
 
     "/api/content",
     "/api/content/:path*",

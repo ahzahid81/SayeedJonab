@@ -1,107 +1,119 @@
 import { NextResponse } from "next/server";
+
 import {
   AUTH_COOKIE,
+  SESSION_MAX_AGE,
+  createSessionToken,
   hashSecret,
-  isAuthEnabled,
 } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 import Admin from "@/models/Admin";
 
 export async function POST(request) {
   try {
-    if (!isAuthEnabled()) {
+    const body = await request.json();
+
+    const submittedEmail = String(body.email || "")
+      .trim()
+      .toLowerCase();
+
+    const submittedPassword = String(body.password || "");
+
+    if (!submittedEmail || !submittedPassword) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            "Admin authentication is not enabled on this deployment.",
+          message: "Please enter your email and password.",
         },
-        {
-          status: 403,
-        }
+        { status: 400 }
       );
     }
 
-    const body = await request.json();
+    const submittedHash = await hashSecret(submittedPassword);
 
-    const submitted = String(
-      body.password || ""
-    );
-
-    const submittedEmail = String(
-      body.email || ""
-    )
+    const expectedEmail = String(process.env.ADMIN_EMAIL || "")
       .trim()
       .toLowerCase();
 
-    const expectedEmail = String(
-      process.env.ADMIN_EMAIL || ""
-    )
-      .trim()
-      .toLowerCase();
+    const envPassword = process.env.ADMIN_PASSWORD || "";
 
-    const expected = await hashSecret(
-      process.env.ADMIN_PASSWORD
-    );
+    let account = null;
 
-    const submittedHash = await hashSecret(
-      submitted
-    );
+    // 1) The optional environment "master" admin.
+    if (envPassword) {
+      const envHash = await hashSecret(envPassword);
 
-    const emailMatchesEnv =
-      !expectedEmail || submittedEmail === expectedEmail;
+      const emailMatchesEnv =
+        !expectedEmail || submittedEmail === expectedEmail;
 
-    let isValid = false;
-
-    if (
-      emailMatchesEnv &&
-      submittedHash === expected
-    ) {
-      isValid = true;
+      if (emailMatchesEnv && submittedHash === envHash) {
+        account = {
+          id: "env-admin",
+          email: submittedEmail,
+          name: "Administrator",
+          role: "superadmin",
+        };
+      }
     }
 
-    if (!isValid) {
+    // 2) Admin accounts stored in the database.
+    if (!account) {
       try {
         await connectDB();
+
         const dbAdmin = await Admin.findOne({
           email: submittedEmail,
           isActive: true,
         });
 
         if (dbAdmin && dbAdmin.passwordHash === submittedHash) {
-          isValid = true;
+          account = {
+            id: dbAdmin._id.toString(),
+            email: dbAdmin.email,
+            name: dbAdmin.name,
+            role: dbAdmin.role || "admin",
+          };
+
           await Admin.findByIdAndUpdate(dbAdmin._id, {
             lastLoginAt: new Date(),
           });
         }
-      } catch (err) {
-        // Ignore DB check errors
+      } catch (error) {
+        console.error("Admin login database error:", error);
       }
     }
 
-    if (!isValid) {
+    if (!account) {
       return NextResponse.json(
         {
           success: false,
           message: "Invalid email or password.",
         },
-        {
-          status: 401,
-        }
+        { status: 401 }
       );
     }
 
-    const response = NextResponse.json({
-      success: true,
+    const token = await createSessionToken({
+      sub: account.id,
+      email: account.email,
+      name: account.name,
+      role: account.role,
     });
 
-    response.cookies.set(AUTH_COOKIE, expected, {
+    const response = NextResponse.json({
+      success: true,
+      data: {
+        name: account.name,
+        role: account.role,
+      },
+    });
+
+    response.cookies.set(AUTH_COOKIE, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure:
-        process.env.NODE_ENV === "production",
+      secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
+      maxAge: SESSION_MAX_AGE,
     });
 
     return response;
@@ -111,9 +123,7 @@ export async function POST(request) {
         success: false,
         message: error.message,
       },
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }
