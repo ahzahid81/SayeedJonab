@@ -10,12 +10,19 @@ import {
   PlayCircle,
   Search,
 } from "lucide-react";
+import { FaFacebookF, FaYoutube } from "react-icons/fa";
 
 import { useLanguage } from "@/context/LanguageContext";
+import { getVideoSource } from "@/utils/media";
+
+function getContentVideoUrl(item) {
+  return item?.link || item?.youtubeUrl || item?.facebookUrl || "";
+}
 
 export default function ContentLibrary({ contents = [] }) {
   const { t, localize, isRTL } = useLanguage();
   const [search, setSearch] = useState("");
+  const [playingId, setPlayingId] = useState(null);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -37,10 +44,7 @@ export default function ContentLibrary({ contents = [] }) {
   }, [contents, search]);
 
   return (
-    <section
-      dir={isRTL ? "rtl" : "ltr"}
-      className="bg-slate-50 py-16"
-    >
+    <section dir={isRTL ? "rtl" : "ltr"} className="bg-slate-50 py-16">
       <div className="mx-auto max-w-7xl px-6">
         {/* Header */}
 
@@ -87,10 +91,7 @@ export default function ContentLibrary({ contents = [] }) {
 
         {filtered.length === 0 ? (
           <div className="mt-12 rounded-[32px] border border-dashed border-emerald-300 bg-white py-24 text-center shadow-sm">
-            <BookOpen
-              size={70}
-              className="mx-auto text-emerald-600"
-            />
+            <BookOpen size={70} className="mx-auto text-emerald-600" />
 
             <h3 className="mt-6 text-2xl font-bold text-slate-900">
               {t("noData")}
@@ -103,67 +104,150 @@ export default function ContentLibrary({ contents = [] }) {
         ) : (
           <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
             {filtered.map((item) => {
-              const content = localize(item);
+              const data = localize(item);
+              const url = getContentVideoUrl(item);
+              const video = getVideoSource(url);
+
+              const thumbnail = item.thumbnail?.trim()
+                ? item.thumbnail
+                : video?.thumbnail || "";
+
+              const isPlaying =
+                playingId === item._id && video?.isEmbed;
+
+              const playSource = getVideoSource(url, {
+                autoplay: true,
+              });
 
               return (
-                <Link
+                <div
                   key={item._id}
-                  href={`/content/${item._id}`}
-                  className="group overflow-hidden rounded-[32px] bg-white shadow-lg shadow-gray-200/60 transition duration-500 hover:-translate-y-3 hover:shadow-2xl"
+                  className="group flex flex-col overflow-hidden rounded-[32px] bg-white shadow-lg shadow-gray-200/60 transition duration-500 hover:-translate-y-2 hover:shadow-2xl"
                 >
-                  <div className="relative aspect-video overflow-hidden bg-slate-100">
-                    {item.thumbnail?.trim() ? (
-                      <Image
-                        src={item.thumbnail}
-                        alt={content?.title || "Content"}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                        className="object-cover transition duration-700 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600">
-                        <PlayCircle
-                          size={68}
-                          strokeWidth={1.4}
-                          className="text-white"
-                        />
-                      </div>
-                    )}
+                  {/* Media */}
 
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 transition duration-500 group-hover:opacity-100">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-950/40 backdrop-blur-sm">
-                        <PlayCircle
-                          size={40}
-                          className="text-white"
-                          fill="white"
-                        />
+                  <div className="relative aspect-video overflow-hidden bg-slate-100">
+                    {isPlaying ? (
+                      <div className="absolute inset-0 bg-black">
+                        {playSource?.provider === "file" ? (
+                          <video
+                            src={playSource.src}
+                            controls
+                            autoPlay
+                            playsInline
+                            className="h-full w-full"
+                          />
+                        ) : (
+                          <iframe
+                            src={playSource?.src || ""}
+                            title={data?.title || "Content"}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                            className="absolute inset-0 h-full w-full"
+                          />
+                        )}
                       </div>
-                    </div>
+                    ) : (
+                      <>
+                        {thumbnail ? (
+                          <Image
+                            src={thumbnail}
+                            alt={data?.title || "Content"}
+                            fill
+                            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                            className="object-cover transition duration-700 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600">
+                            <PlayCircle
+                              size={68}
+                              strokeWidth={1.4}
+                              className="text-white"
+                            />
+                          </div>
+                        )}
+
+                        {video?.isEmbed && (
+                          <button
+                            type="button"
+                            onClick={() => setPlayingId(item._id)}
+                            aria-label={t("watchNow")}
+                            className="absolute inset-0 flex items-center justify-center bg-black/20 transition hover:bg-black/35"
+                          >
+                            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-950/50 backdrop-blur-sm transition group-hover:scale-110">
+                              <PlayCircle
+                                size={40}
+                                className="text-white"
+                                fill="white"
+                              />
+                            </span>
+                          </button>
+                        )}
+
+                        {video?.provider === "youtube" && (
+                          <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-red-600/95 px-3 py-1 text-xs font-bold text-white shadow">
+                            <FaYoutube size={13} />
+                            {t("youtube")}
+                          </span>
+                        )}
+
+                        {video?.provider === "facebook" && (
+                          <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-blue-600/95 px-3 py-1 text-xs font-bold text-white shadow">
+                            <FaFacebookF size={11} />
+                            {t("facebook")}
+                          </span>
+                        )}
+                      </>
+                    )}
                   </div>
 
+                  {/* Body */}
+
                   <div
-                    className={`p-7 ${
+                    className={`flex flex-1 flex-col p-7 ${
                       isRTL ? "text-right" : "text-left"
                     }`}
                   >
-                    <h3 className="line-clamp-2 text-2xl font-bold leading-snug text-slate-900 transition group-hover:text-emerald-700">
-                      {content?.title || t("content")}
-                    </h3>
+                    <Link
+                      href={`/content/${item._id}`}
+                      className="line-clamp-2 text-2xl font-bold leading-snug text-slate-900 transition hover:text-emerald-700"
+                    >
+                      {data?.title || t("content")}
+                    </Link>
 
-                    <div className="mt-8 flex items-center justify-between border-t pt-5">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
-                        <PlayCircle size={18} />
+                    <div className="mt-auto flex items-center justify-between border-t pt-5">
+                      {video?.isEmbed ? (
+                        <button
+                          type="button"
+                          onClick={() => setPlayingId(item._id)}
+                          className="flex items-center gap-2 text-sm font-semibold text-emerald-700 transition hover:text-emerald-900"
+                        >
+                          <PlayCircle size={18} />
+                          {t("watchNow")}
+                        </button>
+                      ) : (
+                        <Link
+                          href={`/content/${item._id}`}
+                          className="flex items-center gap-2 text-sm font-semibold text-emerald-700 transition hover:text-emerald-900"
+                        >
+                          <PlayCircle size={18} />
+                          {t("watchNow")}
+                        </Link>
+                      )}
 
-                        {t("watchNow")}
-                      </div>
-
-                      <ArrowRight
-                        size={20}
-                        className="text-emerald-700 transition group-hover:translate-x-1"
-                      />
+                      <Link
+                        href={`/content/${item._id}`}
+                        aria-label={t("viewDetails")}
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 transition hover:bg-emerald-700 hover:text-white"
+                      >
+                        <ArrowRight
+                          size={18}
+                          className={isRTL ? "rotate-180" : ""}
+                        />
+                      </Link>
                     </div>
                   </div>
-                </Link>
+                </div>
               );
             })}
           </div>
