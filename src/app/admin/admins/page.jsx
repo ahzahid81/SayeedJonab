@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Edit, Plus, Trash2, UserPlus } from "lucide-react";
 
 import Button from "@/components/common/Button";
-import Input from "@/components/common/Input";
+import InputField from "@/components/common/InputField";
 
 export default function AdminsPage() {
   const [admins, setAdmins] = useState([]);
@@ -123,21 +122,24 @@ export default function AdminsPage() {
             {editingId ? "Edit Admin" : "Add Admin"}
           </h2>
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <Input
+            <InputField
               label="Name"
+              name="name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
             />
-            <Input
+            <InputField
               label="Email"
+              name="email"
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               required
             />
-            <Input
+            <InputField
               label={editingId ? "Password (leave blank to keep)" : "Password"}
+              name="password"
               type="password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
