@@ -15,36 +15,19 @@ import {
 } from "@/services/contentService";
 
 const defaultData = {
-  type: "khutbah",
-
   thumbnail: "",
 
   bangla: {
     title: "",
-    description: "",
   },
 
   english: {
     title: "",
-    description: "",
   },
 
   arabic: {
     title: "",
-    description: "",
   },
-
-  speaker: "",
-
-  mosque: "",
-
-  city: "",
-
-  country: "",
-
-  category: "",
-
-  publishDate: "",
 
   youtubeUrl: "",
 
@@ -54,11 +37,7 @@ const defaultData = {
 
   pdfUrl: "",
 
-  tags: "",
-
-  featured: false,
-
-  status: "draft",
+  link: "",
 };
 
 export default function ContentForm({
@@ -70,9 +49,6 @@ export default function ContentForm({
 
     return {
       ...initialData,
-      tags: Array.isArray(initialData.tags)
-        ? initialData.tags.join(", ")
-        : initialData.tags || "",
     };
   });
 
@@ -81,10 +57,10 @@ export default function ContentForm({
 
   const [saving, setSaving] = useState(false);
 
-  const [message, setMessage] = useState("");
-
   const [messageType, setMessageType] =
     useState("success");
+
+  const [message, setMessage] = useState("");
 
   function handleChange(field, value) {
     setFormData((prev) => ({
@@ -113,10 +89,8 @@ export default function ContentForm({
 
     const payload = {
       ...formData,
-      tags: String(formData.tags || "")
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter(Boolean),
+
+      link: formData.link || formData.youtubeUrl || formData.facebookUrl || formData.audioUrl || formData.pdfUrl || "",
     };
 
     let result;
@@ -162,31 +136,6 @@ export default function ContentForm({
         message={message}
       />
 
-      {/* Content Type */}
-
-      <div>
-        <label className="mb-2 block font-semibold">
-          Content Type
-        </label>
-
-        <select
-          className="w-full rounded-lg border border-gray-300 p-3"
-          value={formData.type}
-          onChange={(e) =>
-            handleChange("type", e.target.value)
-          }
-        >
-          <option value="khutbah">Khutbah</option>
-          <option value="lecture">Lecture</option>
-          <option value="dars">Dars</option>
-          <option value="series">Series</option>
-          <option value="interview">Interview</option>
-          <option value="short-video">
-            Short Video
-          </option>
-        </select>
-      </div>
-
       {/* Thumbnail */}
 
       <ImageUploader
@@ -212,207 +161,21 @@ export default function ContentForm({
         }
       />
 
-      {/* Description */}
-
-      <TextareaField
-        label="Description"
-        name="description"
-        rows={8}
-        value={
-          formData[activeLanguage].description
-        }
-        onChange={(e) =>
-          handleLanguageChange(
-            "description",
-            e.target.value
-          )
-        }
-      />
-
-      {/* Information */}
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <InputField
-          label="Speaker"
-          name="speaker"
-          value={formData.speaker}
-          onChange={(e) =>
-            handleChange(
-              "speaker",
-              e.target.value
-            )
-          }
-        />
-
-        <InputField
-          label="Mosque"
-          name="mosque"
-          value={formData.mosque}
-          onChange={(e) =>
-            handleChange(
-              "mosque",
-              e.target.value
-            )
-          }
-        />
-
-        <InputField
-          label="City"
-          name="city"
-          value={formData.city}
-          onChange={(e) =>
-            handleChange(
-              "city",
-              e.target.value
-            )
-          }
-        />
-
-        <InputField
-          label="Country"
-          name="country"
-          value={formData.country}
-          onChange={(e) =>
-            handleChange(
-              "country",
-              e.target.value
-            )
-          }
-        />
-
-        <InputField
-          label="Category"
-          name="category"
-          value={formData.category}
-          onChange={(e) =>
-            handleChange(
-              "category",
-              e.target.value
-            )
-          }
-        />
-
-        <InputField
-          label="Publish Date"
-          type="date"
-          name="publishDate"
-          value={formData.publishDate}
-          onChange={(e) =>
-            handleChange(
-              "publishDate",
-              e.target.value
-            )
-          }
-        />
-      </div>
-
-      {/* Media */}
+      {/* Link - can be Facebook, YouTube, or other */}
 
       <InputField
-        label="YouTube URL"
-        name="youtubeUrl"
-        value={formData.youtubeUrl}
+        label="Link (Facebook / YouTube / Others)"
+        name="link"
+        value={formData.link || ""}
         onChange={(e) =>
           handleChange(
-            "youtubeUrl",
+            "link",
             e.target.value
           )
         }
       />
 
-      <InputField
-        label="Facebook Video URL"
-        name="facebookUrl"
-        value={formData.facebookUrl}
-        onChange={(e) =>
-          handleChange(
-            "facebookUrl",
-            e.target.value
-          )
-        }
-      />
 
-      <InputField
-        label="Audio URL"
-        name="audioUrl"
-        value={formData.audioUrl}
-        onChange={(e) =>
-          handleChange(
-            "audioUrl",
-            e.target.value
-          )
-        }
-      />
-
-      <InputField
-        label="PDF URL"
-        name="pdfUrl"
-        value={formData.pdfUrl}
-        onChange={(e) =>
-          handleChange(
-            "pdfUrl",
-            e.target.value
-          )
-        }
-      />
-
-      <InputField
-        label="Tags (comma separated)"
-        name="tags"
-        value={formData.tags}
-        onChange={(e) =>
-          handleChange(
-            "tags",
-            e.target.value
-          )
-        }
-      />
-
-      {/* Settings */}
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <div>
-          <label className="mb-2 block font-semibold">
-            Status
-          </label>
-
-          <select
-            className="w-full rounded-lg border border-gray-300 p-3"
-            value={formData.status}
-            onChange={(e) =>
-              handleChange(
-                "status",
-                e.target.value
-              )
-            }
-          >
-            <option value="draft">
-              Draft
-            </option>
-
-            <option value="published">
-              Published
-            </option>
-          </select>
-        </div>
-
-        <div className="flex items-center pt-8">
-          <label className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              checked={formData.featured}
-              onChange={(e) =>
-                handleChange(
-                  "featured",
-                  e.target.checked
-                )
-              }
-            />
-
-            Featured Content
-          </label>
-        </div>
-      </div>
 
       <Button
         type="submit"

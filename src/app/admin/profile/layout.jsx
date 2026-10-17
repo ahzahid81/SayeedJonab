@@ -5,38 +5,6 @@ const profileMenus = [
     title: "Basic Information",
     href: "/admin/profile/basic",
   },
-  {
-    title: "Biography",
-    href: "/admin/profile/biography",
-  },
-  {
-    title: "Education",
-    href: "/admin/profile/education",
-  },
-  {
-    title: "Teachers",
-    href: "/admin/profile/teachers",
-  },
-  {
-    title: "Responsibilities",
-    href: "/admin/profile/responsibilities",
-  },
-  {
-    title: "Social Links",
-    href: "/admin/profile/social",
-  },
-  {
-    title: "Contact",
-    href: "/admin/profile/contact",
-  },
-  {
-    title: "SEO",
-    href: "/admin/profile/seo",
-  },
-  {
-    title: "Settings",
-    href: "/admin/profile/settings",
-  },
 ];
 
 export default function ProfileLayout({ children }) {

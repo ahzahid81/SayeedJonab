@@ -13,7 +13,7 @@ export default function BasicInformationPage() {
       </h1>
 
       <p className="mb-8 text-gray-500">
-        Manage scholar basic information.
+        Manage profile image, cover image, name, short and long biography.
       </p>
 
       <BasicInformationForm />

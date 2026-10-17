@@ -22,20 +22,20 @@ const initialData = {
 
   bangla: {
     name: "",
-    title: "",
     shortBio: "",
+    description: "",
   },
 
   english: {
     name: "",
-    title: "",
     shortBio: "",
+    description: "",
   },
 
   arabic: {
     name: "",
-    title: "",
     shortBio: "",
+    description: "",
   },
 };
 
@@ -162,26 +162,27 @@ export default function BasicInformationForm() {
         }
       />
 
-      <InputField
-        label="Title"
-        name="title"
-        value={formData[activeLanguage].title}
+      <TextareaField
+        label="Short Biography"
+        name="shortBio"
+        rows={4}
+        value={formData[activeLanguage].shortBio}
         onChange={(e) =>
           handleLanguageChange(
-            "title",
+            "shortBio",
             e.target.value
           )
         }
       />
 
       <TextareaField
-        label="Short Biography"
-        name="shortBio"
-        rows={5}
-        value={formData[activeLanguage].shortBio}
+        label="Long Biography"
+        name="description"
+        rows={12}
+        value={formData[activeLanguage].description}
         onChange={(e) =>
           handleLanguageChange(
-            "shortBio",
+            "description",
             e.target.value
           )
         }

@@ -17,23 +17,18 @@ import {
 const defaultData = {
   banner: "",
 
-  type: "conference",
-
   bangla: {
     title: "",
-    shortDescription: "",
     description: "",
   },
 
   english: {
     title: "",
-    shortDescription: "",
     description: "",
   },
 
   arabic: {
     title: "",
-    shortDescription: "",
     description: "",
   },
 
@@ -42,26 +37,6 @@ const defaultData = {
   startTime: "",
 
   endTime: "",
-
-  country: "",
-
-  city: "",
-
-  venue: "",
-
-  googleMap: "",
-
-  organizer: "",
-
-  registrationUrl: "",
-
-  facebookEventUrl: "",
-
-  youtubeLiveUrl: "",
-
-  featured: false,
-
-  status: "draft",
 };
 
 export default function ProgramForm({
@@ -157,55 +132,7 @@ export default function ProgramForm({
         }
       />
 
-      <div>
-        <label className="mb-2 block font-semibold">
-          Program Type
-        </label>
 
-        <select
-          value={formData.type}
-          onChange={(e) =>
-            handleChange("type", e.target.value)
-          }
-          className="w-full rounded-lg border border-gray-300 p-3"
-        >
-          <option value="conference">
-            Conference
-          </option>
-
-          <option value="friday-khutbah">
-            Friday Khutbah
-          </option>
-
-          <option value="public-lecture">
-            Public Lecture
-          </option>
-
-          <option value="seminar">
-            Seminar
-          </option>
-
-          <option value="course">
-            Course
-          </option>
-
-          <option value="dawah-tour">
-            Dawah Tour
-          </option>
-
-          <option value="ramadan-program">
-            Ramadan Program
-          </option>
-
-          <option value="hajj-program">
-            Hajj Program
-          </option>
-
-          <option value="umrah-program">
-            Umrah Program
-          </option>
-        </select>
-      </div>
 
       <InputField
         label="Title"
@@ -220,25 +147,9 @@ export default function ProgramForm({
       />
 
       <TextareaField
-        label="Short Description"
-        name="shortDescription"
-        rows={3}
-        value={
-          formData[activeLanguage]
-            .shortDescription
-        }
-        onChange={(e) =>
-          handleLanguageChange(
-            "shortDescription",
-            e.target.value
-          )
-        }
-      />
-
-      <TextareaField
-        label="Full Description"
+        label="Description (Optional)"
         name="description"
-        rows={8}
+        rows={6}
         value={
           formData[activeLanguage].description
         }
@@ -265,17 +176,7 @@ export default function ProgramForm({
           }
         />
 
-        <InputField
-          label="Organizer"
-          name="organizer"
-          value={formData.organizer}
-          onChange={(e) =>
-            handleChange(
-              "organizer",
-              e.target.value
-            )
-          }
-        />
+
 
         <InputField
           label="Start Time"
@@ -302,30 +203,9 @@ export default function ProgramForm({
             )
           }
         />
+      </div>
 
-        <InputField
-          label="Country"
-          name="country"
-          value={formData.country}
-          onChange={(e) =>
-            handleChange(
-              "country",
-              e.target.value
-            )
-          }
-        />
 
-        <InputField
-          label="City"
-          name="city"
-          value={formData.city}
-          onChange={(e) =>
-            handleChange(
-              "city",
-              e.target.value
-            )
-          }
-        />
 
       </div>
 
@@ -457,7 +337,6 @@ export default function ProgramForm({
           ? "Update Program"
           : "Save Program"}
       </Button>
-
     </form>
   );
 }

@@ -2,18 +2,7 @@ import mongoose from "mongoose";
 
 const contentSchema = new mongoose.Schema(
   {
-    type: {
-      type: String,
-      enum: [
-        "khutbah",
-        "lecture",
-        "dars",
-        "series",
-        "interview",
-        "short-video",
-      ],
-      required: true,
-    },
+
 
     thumbnail: {
       type: String,
@@ -22,17 +11,14 @@ const contentSchema = new mongoose.Schema(
 
     bangla: {
       title: String,
-      description: String,
     },
 
     english: {
       title: String,
-      description: String,
     },
 
     arabic: {
       title: String,
-      description: String,
     },
 
     speaker: {
@@ -80,24 +66,10 @@ const contentSchema = new mongoose.Schema(
       default: "",
     },
 
-    tags: [
-      {
-        type: String,
-      },
-    ],
-
-    featured: {
-      type: Boolean,
-      default: false,
-    },
-
-    status: {
+    link: {
       type: String,
-      enum: ["draft", "published"],
-      default: "draft",
+      default: "",
     },
-
-    publishDate: Date,
   },
   {
     timestamps: true,
