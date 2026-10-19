@@ -23,14 +23,9 @@ export default function ContentDetail({ content, settings }) {
 
   const data = localize(content);
 
-  const shareUrl =
-    typeof window !== "undefined"
-      ? window.location.href
-      : "";
-
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -38,11 +33,14 @@ export default function ContentDetail({ content, settings }) {
     }
   }
 
-  const whatsappShare = shareUrl
-    ? `https://wa.me/?text=${encodeURIComponent(
-        `${data?.title || ""} ${shareUrl}`
-      )}`
-    : "#";
+  const whatsappShare = `https://wa.me/?text=${encodeURIComponent(
+    (data?.title || "").trim()
+  )}`;
+
+  function shareOnWhatsApp(e) {
+    const text = `${data?.title || ""} ${window.location.href}`.trim();
+    e.currentTarget.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  }
 
   const mediaUrl =
     content?.link ||
@@ -174,6 +172,7 @@ export default function ContentDetail({ content, settings }) {
               <div className="mt-6 flex flex-col gap-3">
                 <a
                   href={whatsappShare}
+                  onClick={shareOnWhatsApp}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 rounded-2xl bg-green-600 px-5 py-3.5 font-bold text-white transition hover:bg-green-700"
