@@ -21,7 +21,6 @@ export async function getHomepageData() {
           status: "published",
         })
           .sort({
-            featured: -1,
             publishDate: -1,
             createdAt: -1,
           })
