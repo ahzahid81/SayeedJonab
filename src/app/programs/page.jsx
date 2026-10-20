@@ -11,8 +11,8 @@ async function getPrograms() {
       status: "published",
     })
       .sort({
-        featured: -1,
-        programDate: 1,
+        programDate: -1,
+        createdAt: -1,
       })
       .lean();
 
