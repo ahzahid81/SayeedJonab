@@ -37,7 +37,6 @@ export async function getHomepageData() {
             featured: -1,
             programDate: 1,
           })
-          .limit(6)
           .lean(),
 
         WebsiteSettings.findOne().lean(),
