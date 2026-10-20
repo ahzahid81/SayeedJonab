@@ -9,8 +9,8 @@ export default function AboutSection({ profile }) {
 
   const text = localize(profile);
 
-  // Prefer the full biography; otherwise show the short introduction.
-  const biography = text?.description || text?.shortBio || "";
+  // The homepage shows the short biography; the full biography lives on /about.
+  const biography = text?.shortBio || text?.description || "";
 
   if (!biography) {
     return null;
