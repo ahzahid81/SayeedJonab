@@ -43,15 +43,26 @@ export async function generateMetadata({ params }) {
     program.arabic?.title ||
     "Program";
 
-  return {
-    title,
-    description:
+  const description =
+    (
       program.bangla?.description ||
       program.english?.description ||
       program.arabic?.description ||
-      undefined,
+      ""
+    )
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160) || undefined;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `/programs/${id}`,
+    },
     openGraph: {
       title,
+      description,
       images: program.banner
         ? [{ url: program.banner }]
         : undefined,

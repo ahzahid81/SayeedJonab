@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { useLanguage } from "@/context/LanguageContext";
+import { normalizeUrl } from "@/utils/url";
 
 import { getVideoSource } from "@/utils/media";
 
@@ -205,7 +206,7 @@ export default function ContentDetail({ content, settings }) {
                 <div className="mt-6 flex flex-wrap gap-3">
                   {settings?.social?.youtube && (
                     <a
-                      href={settings.social.youtube}
+                      href={normalizeUrl(settings.social.youtube, "youtube")}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold transition hover:bg-red-700"
@@ -216,7 +217,7 @@ export default function ContentDetail({ content, settings }) {
 
                   {settings?.social?.facebook && (
                     <a
-                      href={settings.social.facebook}
+                      href={normalizeUrl(settings.social.facebook, "facebook")}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold transition hover:bg-blue-700"

@@ -669,4 +669,22 @@ export const ui = {
         bn: "সম্পূর্ণ জীবনী শীঘ্রই প্রকাশ করা হবে।",
         ar: "ستتوفر السيرة الذاتية الكاملة قريباً.",
     },
+
+    pastPrograms: {
+        en: "Past Programs",
+        bn: "সম্পন্ন প্রোগ্রামসমূহ",
+        ar: "البرامج السابقة",
+    },
+
+    completedProgram: {
+        en: "Completed",
+        bn: "সম্পন্ন",
+        ar: "منتهٍ",
+    },
+
+    upcomingBadge: {
+        en: "Upcoming",
+        bn: "আসন্ন",
+        ar: "قادم",
+    },
 };

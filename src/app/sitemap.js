@@ -1,10 +1,13 @@
 import connectDB from "@/lib/mongodb";
 import Content from "@/models/Content";
 import Program from "@/models/Program";
+import { getSiteUrl } from "@/lib/site";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "http://localhost:3000";
+// Refresh this page from the database at most every 60 seconds, so
+// changes made in the admin panel appear without a new deployment.
+export const revalidate = 60;
+
+const BASE_URL = getSiteUrl();
 
 export default async function sitemap() {
   const routes = [

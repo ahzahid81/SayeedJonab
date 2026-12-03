@@ -3,6 +3,10 @@ import Profile from "@/models/Profile";
 
 import AboutView from "@/components/about/AboutView";
 
+// Refresh this page from the database at most every 60 seconds, so
+// changes made in the admin panel appear without a new deployment.
+export const revalidate = 60;
+
 export const metadata = {
   title: "Biography",
   description:

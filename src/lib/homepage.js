@@ -8,7 +8,10 @@ export async function getHomepageData() {
   try {
     await connectDB();
 
+    // Start of today (UTC), so a program happening today stays on the
+    // homepage for the whole day instead of disappearing at midnight.
     const now = new Date();
+    now.setUTCHours(0, 0, 0, 0);
 
     const [profile, contents, upcomingPrograms, settings] =
       await Promise.all([

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { FaFacebookF, FaYoutube, FaTelegramPlane } from "react-icons/fa";
 
 import { useLanguage } from "@/context/LanguageContext";
+import { normalizeUrl } from "@/utils/url";
 
 export default function HeroSection({ profile, settings }) {
   const { t, localize, isRTL } = useLanguage();
@@ -19,19 +20,19 @@ export default function HeroSection({ profile, settings }) {
 
   const socials = [
     {
-      href: settings?.social?.facebook,
+      href: normalizeUrl(settings?.social?.facebook, "facebook"),
       label: "Facebook",
       icon: <FaFacebookF />,
       hover: "hover:bg-blue-600 hover:border-blue-600",
     },
     {
-      href: settings?.social?.youtube,
+      href: normalizeUrl(settings?.social?.youtube, "youtube"),
       label: "YouTube",
       icon: <FaYoutube />,
       hover: "hover:bg-red-600 hover:border-red-600",
     },
     {
-      href: settings?.social?.telegram,
+      href: normalizeUrl(settings?.social?.telegram, "telegram"),
       label: "Telegram",
       icon: <FaTelegramPlane />,
       hover: "hover:bg-sky-600 hover:border-sky-600",

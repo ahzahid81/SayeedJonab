@@ -5,6 +5,10 @@ import ProgramsSection from "@/components/home/ProgramsSection";
 
 import { getHomepageData } from "@/lib/homepage";
 
+// Refresh this page from the database at most every 60 seconds, so
+// changes made in the admin panel appear without a new deployment.
+export const revalidate = 60;
+
 export const metadata = {
   description:
     "Official website of Sayeed Bin Nuruzzaman Al Madani. Khutbahs, lectures, dars, programs and Islamic resources.",

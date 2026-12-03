@@ -1,6 +1,6 @@
-const BASE_URL =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "http://localhost:3000";
+import { getSiteUrl } from "@/lib/site";
+
+const BASE_URL = getSiteUrl();
 
 export default function robots() {
   return {
@@ -12,5 +12,6 @@ export default function robots() {
       },
     ],
     sitemap: `${BASE_URL}/sitemap.xml`,
+    host: BASE_URL,
   };
 }

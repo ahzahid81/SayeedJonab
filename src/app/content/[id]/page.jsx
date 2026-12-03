@@ -49,10 +49,27 @@ export async function generateMetadata({ params }) {
     content.arabic?.title ||
     "Content";
 
+  const description =
+    (
+      content.bangla?.description ||
+      content.english?.description ||
+      content.arabic?.description ||
+      ""
+    )
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160) || undefined;
+
   return {
     title,
+    description,
+    alternates: {
+      canonical: `/content/${id}`,
+    },
     openGraph: {
       title,
+      description,
+      type: "article",
       images: content.thumbnail
         ? [{ url: content.thumbnail }]
         : undefined,

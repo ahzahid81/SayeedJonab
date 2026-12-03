@@ -3,6 +3,10 @@ import Content from "@/models/Content";
 
 import ContentLibrary from "@/components/content/ContentLibrary";
 
+// Refresh this page from the database at most every 60 seconds, so
+// changes made in the admin panel appear without a new deployment.
+export const revalidate = 60;
+
 async function getContents() {
   try {
     await connectDB();

@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import AppProvider from "@/providers/AppProvider";
 
 import { getSiteSettings } from "@/lib/homepage";
+import { getSiteUrl } from "@/lib/site";
 
 import {
   inter,
@@ -29,10 +30,7 @@ export async function generateMetadata() {
   const icon = settings?.favicon || settings?.logo || "";
 
   return {
-    metadataBase: new URL(
-      process.env.NEXT_PUBLIC_APP_URL ||
-        "http://localhost:3000"
-    ),
+    metadataBase: new URL(getSiteUrl()),
     title: {
       default: siteName,
       template: `%s | ${siteName}`,
@@ -53,6 +51,12 @@ export async function generateMetadata() {
           apple: [{ url: icon }],
         }
       : undefined,
+    twitter: {
+      card: "summary_large_image",
+      title: siteName,
+      description: SITE_DESCRIPTION,
+      images: settings?.logo ? [settings.logo] : undefined,
+    },
     openGraph: {
       type: "website",
       locale: "en_US",
